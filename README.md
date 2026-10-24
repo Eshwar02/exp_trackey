@@ -41,6 +41,24 @@ A modern, full-stack Personal Expense Tracker built following the specification 
 
 ---
 
+## 🗄️ Supabase PostgreSQL Setup
+
+1. **Apply Database Schema:**
+   - Go to your Supabase project dashboard (`dfekravhewzsnilspkiw`).
+   - Open the **SQL Editor**.
+   - Paste and run the contents of [`supabase/migrations/20261024_init.sql`](supabase/migrations/20261024_init.sql).
+
+2. **Verify Database Connection:**
+   ```bash
+   export DATABASE_URL="postgresql://postgres.dfekravhewzsnilspkiw:[YOUR-DB-PASSWORD]@aws-0-[region].pooler.supabase.com:6543/postgres"
+   backend/venv/bin/python scripts/test_supabase_connection.py
+   ```
+
+3. **Deploy with Supabase:**
+   - Supply the `DATABASE_URL` environment variable in Render. The backend will automatically connect to Supabase PostgreSQL in production!
+
+---
+
 ## 🏃 Quick Start
 
 ### 1. One-Command Launch:
