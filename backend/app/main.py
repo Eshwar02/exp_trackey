@@ -1,0 +1,34 @@
+from fastapi import FastAPI
+from fastapi.middleware.cors import CORSMiddleware
+
+from .config import settings
+from .database import engine, Base
+from .routers import auth, expenses, analytics
+
+# Create database tables
+Base.metadata.create_all(bind=engine)
+
+app = FastAPI(
+    title="Personal Expense Tracker API",
+    description="Full-stack Expense Tracker Backend built with FastAPI, SQLAlchemy & JWT Auth",
+    version="1.0.0"
+)
+
+# CORS configuration
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=settings.CORS_ORIGINS if settings.CORS_ORIGINS != ["*"] else ["*"],
+    allow_origin_regex=r"https://.*\.vercel\.app|http://localhost:\d+",
+    allow_credentials=True,
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
+
+# Include routers
+app.include_router(auth.router)
+app.include_router(expenses.router)
+app.include_router(analytics.router)
+
+@app.get("/api/health", tags=["Health"])
+def health_check():
+    return {"status": "ok", "app": "Personal Expense Tracker API"}

@@ -1,0 +1,22 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.venv/
+backend/venv/
+*.db
+*.sqlite3
+.env
+
+# Node / Frontend
+frontend/node_modules/
+frontend/dist/
+frontend/.env.local
+.vercel
+
+# Tests & IDE
+.pytest_cache/
+.coverage
+.vscode/
+.idea/
