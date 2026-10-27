@@ -40,7 +40,7 @@ const CATEGORY_COLORS = [
   '#64748B', // Slate
 ];
 
-export default function AnalyticsCharts({ analytics, loading }) {
+export default function AnalyticsCharts({ analytics, loading, isDark = false }) {
   if (loading) {
     return (
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 my-8 reveal-on-scroll stagger-2">
@@ -79,7 +79,7 @@ export default function AnalyticsCharts({ analytics, loading }) {
         fill: true,
         tension: 0.42,
         pointBackgroundColor: '#10b981',
-        pointBorderColor: '#f1f5f9',
+        pointBorderColor: isDark ? '#1e293b' : '#f1f5f9',
         pointBorderWidth: 2,
         pointRadius: 4,
         pointHoverRadius: 7,
@@ -112,17 +112,17 @@ export default function AnalyticsCharts({ analytics, loading }) {
         ticks: {
           callback: (value) => formatCurrencyAxis(value),
           font: { size: 11, weight: '500' },
-          color: '#64748b',
+          color: isDark ? '#cbd5e1' : '#64748b',
         },
         grid: {
-          color: 'rgba(226, 232, 240, 0.6)',
+          color: isDark ? 'rgba(148, 163, 184, 0.2)' : 'rgba(226, 232, 240, 0.6)',
         },
         border: { dash: [4, 4] },
       },
       x: {
         ticks: {
           font: { size: 11, weight: '500' },
-          color: '#64748b',
+          color: isDark ? '#cbd5e1' : '#64748b',
         },
         grid: {
           display: false,
@@ -140,9 +140,9 @@ export default function AnalyticsCharts({ analytics, loading }) {
     datasets: [
       {
         data: categoryValues.length > 0 ? categoryValues : [1],
-        backgroundColor: categoryValues.length > 0 ? CATEGORY_COLORS : ['#e2e8f0'],
+        backgroundColor: categoryValues.length > 0 ? CATEGORY_COLORS : [isDark ? '#334155' : '#e2e8f0'],
         borderWidth: 3,
-        borderColor: '#f1f5f9',
+        borderColor: isDark ? '#1e293b' : '#f1f5f9',
         hoverOffset: 6,
       },
     ],
@@ -164,7 +164,7 @@ export default function AnalyticsCharts({ analytics, loading }) {
             size: 11,
             weight: '600',
           },
-          color: '#334155',
+          color: isDark ? '#cbd5e1' : '#334155',
         },
       },
       tooltip: {

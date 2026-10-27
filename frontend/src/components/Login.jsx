@@ -1,8 +1,9 @@
 import React, { useState } from 'react';
 import { useAuth } from '../context/AuthContext';
 import { Wallet, Lock, User, ArrowRight } from 'lucide-react';
+import ThemeToggle from './ThemeToggle';
 
-export default function Login({ onSwitchToRegister }) {
+export default function Login({ onSwitchToRegister, isDark, onToggleTheme }) {
   const { login } = useAuth();
   const [username, setUsername] = useState('');
   const [password, setPassword] = useState('');
@@ -24,14 +25,15 @@ export default function Login({ onSwitchToRegister }) {
 
   return (
     <div className="auth-page min-h-screen flex items-center justify-center p-4">
+      <div className="fixed top-5 right-5 z-20"><ThemeToggle isDark={isDark} onToggle={onToggleTheme} /></div>
       <div className="auth-surface max-w-md w-full p-8 sm:p-10">
         {/* Brand */}
         <div className="text-center mb-8">
           <div className="w-14 h-14 rounded-2xl bg-emerald-600 flex items-center justify-center text-white mx-auto mb-5">
             <Wallet className="w-8 h-8 drop-shadow-sm" />
           </div>
-          <h2 className="text-2xl font-bold text-white tracking-tight">Welcome to Trackey</h2>
-          <p className="text-sm text-white/90 font-medium mt-3 leading-relaxed">
+          <h2 className="text-2xl font-bold text-slate-900 tracking-tight">Welcome to Trackey</h2>
+          <p className="text-sm text-slate-600 font-medium mt-3 leading-relaxed">
             Track expenses and plan your monthly budget.
           </p>
         </div>
@@ -45,7 +47,7 @@ export default function Login({ onSwitchToRegister }) {
 
         <form onSubmit={handleSubmit} className="space-y-4.5">
           <div>
-            <label className="block text-xs font-semibold text-white/90 mb-2">
+            <label className="block text-xs font-semibold text-slate-700 mb-2">
               Username
             </label>
             <div className="relative">
@@ -62,7 +64,7 @@ export default function Login({ onSwitchToRegister }) {
           </div>
 
           <div>
-            <label className="block text-xs font-semibold text-white/90 mb-2">
+            <label className="block text-xs font-semibold text-slate-700 mb-2">
               Password
             </label>
             <div className="relative">
@@ -88,11 +90,11 @@ export default function Login({ onSwitchToRegister }) {
           </button>
         </form>
 
-        <div className="mt-8 text-center text-sm text-white/90 font-medium">
+        <div className="mt-8 text-center text-sm text-slate-600 font-medium">
           Don't have an account?{' '}
           <button
             onClick={onSwitchToRegister}
-            className="font-semibold text-white hover:text-white underline underline-offset-2"
+            className="font-semibold text-emerald-700 hover:text-emerald-800 underline underline-offset-2"
           >
             Create an account
           </button>

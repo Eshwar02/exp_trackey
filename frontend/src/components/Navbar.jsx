@@ -2,8 +2,9 @@ import React from 'react';
 import { useAuth } from '../context/AuthContext';
 import { LogOut, PlusCircle, Download, Wallet, User as UserIcon } from 'lucide-react';
 import { expenseAPI } from '../api';
+import ThemeToggle from './ThemeToggle';
 
-export default function Navbar({ onOpenAddModal, onExportSuccess }) {
+export default function Navbar({ onOpenAddModal, onExportSuccess, isDark, onToggleTheme }) {
   const { user, logout } = useAuth();
 
   const handleExport = async () => {
@@ -29,6 +30,7 @@ export default function Navbar({ onOpenAddModal, onExportSuccess }) {
 
           {/* Actions */}
           <div className="flex items-center space-x-3">
+            <ThemeToggle isDark={isDark} onToggle={onToggleTheme} />
             <button
               onClick={handleExport}
               title="Export all expenses to CSV"

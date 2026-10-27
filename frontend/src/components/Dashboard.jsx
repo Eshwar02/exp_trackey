@@ -19,7 +19,7 @@ const INITIAL_FILTERS = {
   sort_order: 'desc',
 };
 
-export default function Dashboard() {
+export default function Dashboard({ isDark, onToggleTheme }) {
   const [expenses, setExpenses] = useState([]);
   const [analytics, setAnalytics] = useState(null);
   const [filters, setFilters] = useState(INITIAL_FILTERS);
@@ -158,7 +158,7 @@ export default function Dashboard() {
 
   return (
     <div className="min-h-screen bg-slate-100 text-slate-900 flex flex-col">
-      <Navbar onOpenAddModal={handleOpenAdd} onExportSuccess={() => showToast('Export downloaded successfully')} />
+      <Navbar onOpenAddModal={handleOpenAdd} onExportSuccess={() => showToast('Export downloaded successfully')} isDark={isDark} onToggleTheme={onToggleTheme} />
 
       <main className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-10 lg:py-12">
         {toastMessage && (
@@ -215,7 +215,7 @@ export default function Dashboard() {
       </section>
 
         {/* Charts: Monthly Trend + Category Doughnut */}
-        <AnalyticsCharts analytics={analytics} loading={loadingAnalytics} />
+        <AnalyticsCharts analytics={analytics} loading={loadingAnalytics} isDark={isDark} />
 
         {/* Filters bar */}
         <ExpenseFilter
