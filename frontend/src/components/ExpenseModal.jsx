@@ -2,7 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { X, Check } from 'lucide-react';
 import { CATEGORIES } from './ExpenseFilter';
 
-export default function ExpenseModal({ isOpen, onClose, onSubmit, initialData }) {
+export default function ExpenseModal({ isOpen, onClose, onSubmit, initialData, animationOrigin }) {
   const [formData, setFormData] = useState({
     title: '',
     amount: '',
@@ -70,7 +70,13 @@ export default function ExpenseModal({ isOpen, onClose, onSubmit, initialData })
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/45 backdrop-blur-xl animate-in fade-in duration-200">
-      <div className="glass-card max-w-md w-full shadow-lg overflow-hidden">
+      <div
+        className="expense-genie glass-card max-w-md w-full shadow-lg overflow-hidden"
+        style={animationOrigin ? {
+          '--genie-screen-x': `${animationOrigin.x}px`,
+          '--genie-screen-y': `${animationOrigin.y}px`,
+        } : undefined}
+      >
         {/* Header */}
         <div className="px-6 py-5 border-b border-slate-200/50 flex items-center justify-between">
           <div>

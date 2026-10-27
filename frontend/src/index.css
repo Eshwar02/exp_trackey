@@ -57,6 +57,39 @@
 
 .theme-toggle:hover { background: #e2e8f0; }
 
+.expense-genie {
+  transform-origin:
+    calc(var(--genie-screen-x, 88vw) - 50vw + 50%)
+    calc(var(--genie-screen-y, 8vh) - 50vh + 50%);
+  animation: expense-genie-in 460ms cubic-bezier(0.18, 0.82, 0.25, 1) both;
+  will-change: transform, opacity, clip-path;
+}
+
+@keyframes expense-genie-in {
+  0% {
+    opacity: 0;
+    transform: perspective(900px) scale(0.04, 0.025) skewY(-12deg);
+    clip-path: polygon(88% 0, 100% 0, 100% 100%, 72% 100%);
+    border-radius: 1rem;
+  }
+  42% {
+    opacity: 1;
+    transform: perspective(900px) scale(0.82, 0.22) skewY(-4deg);
+    clip-path: polygon(50% 0, 100% 0, 100% 100%, 20% 100%);
+    border-radius: 1.15rem;
+  }
+  74% {
+    transform: perspective(900px) translate(-1%, 1%) scale(1.025, 1.035) skewY(1deg);
+    clip-path: polygon(0 0, 100% 0, 100% 100%, 0 100%);
+  }
+  100% {
+    opacity: 1;
+    transform: perspective(900px) translate(0) scale(1) skewY(0);
+    clip-path: polygon(0 0, 100% 0, 100% 100%, 0 100%);
+    border-radius: 1.25rem;
+  }
+}
+
 .glass-card-interactive {
   transition: transform 0.18s ease, box-shadow 0.18s ease, background-color 0.18s ease;
 }
@@ -204,4 +237,5 @@
     animation-duration: 0.01ms !important;
     transition-duration: 0.01ms !important;
   }
+  .expense-genie { animation: none; }
 }

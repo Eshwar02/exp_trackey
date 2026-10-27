@@ -27,6 +27,7 @@ export default function Dashboard({ isDark, onToggleTheme }) {
   const [loadingAnalytics, setLoadingAnalytics] = useState(true);
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [editingExpense, setEditingExpense] = useState(null);
+  const [animationOrigin, setAnimationOrigin] = useState(null);
   const [toastMessage, setToastMessage] = useState('');
   const [budgets, setBudgets] = useState([]);
   const [budgetAmount, setBudgetAmount] = useState('');
@@ -117,12 +118,15 @@ export default function Dashboard({ isDark, onToggleTheme }) {
     }
   };
 
-  const handleOpenAdd = () => {
+  const handleOpenAdd = (trigger) => {
+    const rect = trigger?.getBoundingClientRect();
+    setAnimationOrigin(rect ? { x: rect.left + rect.width / 2, y: rect.top + rect.height / 2 } : null);
     setEditingExpense(null);
     setIsModalOpen(true);
   };
 
   const handleOpenEdit = (expense) => {
+    setAnimationOrigin(null);
     setEditingExpense(expense);
     setIsModalOpen(true);
   };
@@ -239,6 +243,7 @@ export default function Dashboard({ isDark, onToggleTheme }) {
         onClose={() => setIsModalOpen(false)}
         onSubmit={handleSubmitExpense}
         initialData={editingExpense}
+        animationOrigin={animationOrigin}
       />
     </div>
   );
