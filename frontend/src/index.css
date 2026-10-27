@@ -16,284 +16,98 @@
   }
 }
 
-/* ========================================================
-   iOS 27 Dynamic Ultra-Glass & Dissolve Animations
-   ======================================================== */
-
-@keyframes iosMeshFloat1 {
-  0%, 100% { transform: translate(0px, 0px) scale(1); }
-  33% { transform: translate(60px, -40px) scale(1.15); }
-  66% { transform: translate(-40px, 30px) scale(0.92); }
+/* Quiet surfaces and clear controls */
+.auth-page {
+  background: radial-gradient(ellipse at top right, rgba(16, 185, 129, 0.14), transparent 38%), #0f172a;
 }
 
-@keyframes iosMeshFloat2 {
-  0%, 100% { transform: translate(0px, 0px) scale(1); }
-  33% { transform: translate(-50px, 50px) scale(1.12); }
-  66% { transform: translate(45px, -35px) scale(0.9); }
+.glass-card,
+.glass-card-interactive {
+  background: rgba(255, 255, 255, 0.76);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  border: 0;
+  border-radius: 1.25rem;
+  box-shadow: 0 4px 18px rgba(15, 23, 42, 0.06);
 }
 
-@keyframes iosDissolveFlow {
-  0% { background-position: 0% 50%; }
-  50% { background-position: 100% 50%; }
-  100% { background-position: 0% 50%; }
+.auth-surface {
+  background: rgba(255, 255, 255, 0.1);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 0;
+  border-radius: 1.25rem;
+  box-shadow: 0 18px 48px rgba(0, 0, 0, 0.22);
 }
 
-@keyframes iosGlassShimmer {
-  0% { transform: translateX(-150%) skewX(-20deg); }
-  100% { transform: translateX(250%) skewX(-20deg); }
+.glass-card-interactive {
+  transition: transform 0.18s ease, box-shadow 0.18s ease, background-color 0.18s ease;
 }
 
-@keyframes iosPulseGlow {
-  0%, 100% { opacity: 0.4; filter: blur(40px); }
-  50% { opacity: 0.75; filter: blur(55px); }
+.glass-card-interactive:hover {
+  transform: translateY(-1px);
+  background: rgba(255, 255, 255, 0.9);
+  box-shadow: 0 8px 22px rgba(15, 23, 42, 0.08);
 }
 
-/* Liquid background glow orbs for glass refraction */
-.ios-bg-orb-1 {
-  animation: iosMeshFloat1 18s ease-in-out infinite;
-}
-.ios-bg-orb-2 {
-  animation: iosMeshFloat2 22s ease-in-out infinite;
-}
-.ios-bg-orb-3 {
-  animation: iosMeshFloat1 25s ease-in-out infinite reverse;
+.glass-nav {
+  background: rgba(255, 255, 255, 0.92);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  box-shadow: 0 2px 10px rgba(15, 23, 42, 0.05);
 }
 
-/* ========================================================
-   iOS 27 Glassmorphism Surfaces
-   ======================================================== */
-
-.ios-glass-card {
-  position: relative;
-  background: linear-gradient(
-    135deg,
-    rgba(255, 255, 255, 0.72) 0%,
-    rgba(255, 255, 255, 0.48) 50%,
-    rgba(240, 249, 255, 0.40) 100%
-  );
-  backdrop-filter: blur(28px) saturate(210%);
-  -webkit-backdrop-filter: blur(28px) saturate(210%);
-  border: 1px solid rgba(255, 255, 255, 0.65);
-  box-shadow:
-    inset 0 1.5px 1.5px 0 rgba(255, 255, 255, 0.85),
-    inset 0 -1px 1px 0 rgba(0, 0, 0, 0.03),
-    0 8px 32px -4px rgba(15, 23, 42, 0.08),
-    0 2px 8px -2px rgba(15, 23, 42, 0.04);
-  border-radius: 1.5rem;
-  transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+.glass-input {
+  background: rgba(255, 255, 255, 0.88);
+  border: 1px solid rgba(148, 163, 184, 0.35);
+  transition: border-color 0.18s ease, box-shadow 0.18s ease;
 }
 
-.ios-glass-card-interactive {
-  position: relative;
-  background: linear-gradient(
-    135deg,
-    rgba(255, 255, 255, 0.78) 0%,
-    rgba(255, 255, 255, 0.52) 50%,
-    rgba(240, 253, 250, 0.45) 100%
-  );
-  backdrop-filter: blur(28px) saturate(210%);
-  -webkit-backdrop-filter: blur(28px) saturate(210%);
-  border: 1px solid rgba(255, 255, 255, 0.75);
-  box-shadow:
-    inset 0 1.5px 2px 0 rgba(255, 255, 255, 0.9),
-    inset 0 -1px 1.5px 0 rgba(0, 0, 0, 0.03),
-    0 10px 30px -6px rgba(15, 23, 42, 0.07);
-  border-radius: 1.5rem;
-  transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1),
-              box-shadow 0.35s cubic-bezier(0.16, 1, 0.3, 1),
-              background 0.35s cubic-bezier(0.16, 1, 0.3, 1),
-              border-color 0.35s ease;
-}
-
-.ios-glass-card-interactive:hover {
-  transform: translateY(-3px) scale(1.008);
-  background: linear-gradient(
-    135deg,
-    rgba(255, 255, 255, 0.90) 0%,
-    rgba(255, 255, 255, 0.65) 50%,
-    rgba(240, 253, 250, 0.58) 100%
-  );
-  border-color: rgba(255, 255, 255, 0.95);
-  box-shadow:
-    inset 0 2px 3px 0 rgba(255, 255, 255, 1),
-    inset 0 -1px 1px 0 rgba(0, 0, 0, 0.02),
-    0 20px 40px -10px rgba(16, 185, 129, 0.15),
-    0 12px 24px -6px rgba(15, 23, 42, 0.1);
-}
-
-.ios-glass-nav {
-  background: linear-gradient(
-    180deg,
-    rgba(255, 255, 255, 0.82) 0%,
-    rgba(255, 255, 255, 0.68) 100%
-  );
-  backdrop-filter: blur(32px) saturate(220%);
-  -webkit-backdrop-filter: blur(32px) saturate(220%);
-  border-bottom: 1px solid rgba(255, 255, 255, 0.6);
-  box-shadow:
-    inset 0 -0.5px 0 0 rgba(255, 255, 255, 0.8),
-    0 4px 20px -2px rgba(15, 23, 42, 0.05);
-}
-
-.ios-glass-input {
-  background: rgba(255, 255, 255, 0.6);
-  backdrop-filter: blur(16px);
-  -webkit-backdrop-filter: blur(16px);
-  border: 1px solid rgba(203, 213, 225, 0.6);
-  box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.04), 0 1px 2px rgba(0, 0, 0, 0.02);
-  transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
-}
-
-.ios-glass-input:focus {
-  background: rgba(255, 255, 255, 0.95);
-  border-color: rgba(16, 185, 129, 0.8);
-  box-shadow:
-    inset 0 1px 2px rgba(0, 0, 0, 0.02),
-    0 0 0 4px rgba(16, 185, 129, 0.18),
-    0 4px 12px rgba(16, 185, 129, 0.12);
+.glass-input:focus {
+  background: #fff;
+  border-color: rgba(5, 150, 105, 0.75);
+  box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.14);
   outline: none;
 }
 
-/* ========================================================
-   iOS 27 Dissolving Gradient Buttons
-   ======================================================== */
-
-/* Primary Emerald / Mint Liquid Dissolve Button */
-.ios-btn-primary {
-  position: relative;
-  overflow: hidden;
-  background: linear-gradient(
-    135deg,
-    #059669 0%,
-    #10b981 30%,
-    #06b6d4 70%,
-    #047857 100%
-  );
-  background-size: 240% 240%;
-  color: #ffffff;
-  border: 1px solid rgba(255, 255, 255, 0.3);
-  box-shadow:
-    inset 0 1px 1px 0 rgba(255, 255, 255, 0.4),
-    0 4px 16px -2px rgba(16, 185, 129, 0.4),
-    0 2px 6px -1px rgba(6, 182, 212, 0.25);
-  transition: all 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+.btn-primary,
+.btn-secondary,
+.btn-danger {
+  border: 0;
+  transition: background-color 0.18s ease, transform 0.18s ease;
 }
 
-.ios-btn-primary:hover {
-  background-position: 100% 100%;
-  box-shadow:
-    inset 0 1.5px 2px 0 rgba(255, 255, 255, 0.6),
-    0 8px 24px -3px rgba(16, 185, 129, 0.55),
-    0 4px 12px -2px rgba(6, 182, 212, 0.35);
-  transform: translateY(-1.5px) scale(1.02);
+.btn-primary {
+  background: #059669;
+  color: #fff;
 }
 
-.ios-btn-primary:active {
-  transform: translateY(1px) scale(0.97);
-  box-shadow:
-    inset 0 2px 4px rgba(0, 0, 0, 0.2),
-    0 2px 6px rgba(16, 185, 129, 0.3);
-  transition-duration: 0.1s;
+.btn-primary:hover {
+  background: #047857;
 }
 
-/* Secondary Frosted Glass Dissolve Button */
-.ios-btn-glass {
-  position: relative;
-  overflow: hidden;
-  background: linear-gradient(
-    135deg,
-    rgba(255, 255, 255, 0.75) 0%,
-    rgba(241, 245, 249, 0.7) 50%,
-    rgba(226, 232, 240, 0.6) 100%
-  );
-  background-size: 200% 200%;
-  backdrop-filter: blur(16px);
-  -webkit-backdrop-filter: blur(16px);
-  border: 1px solid rgba(255, 255, 255, 0.8);
-  box-shadow:
-    inset 0 1px 1px 0 rgba(255, 255, 255, 0.8),
-    0 2px 8px rgba(15, 23, 42, 0.05);
-  color: #1e293b;
-  transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+.btn-secondary {
+  background: rgba(226, 232, 240, 0.72);
+  color: #334155;
 }
 
-.ios-btn-glass:hover {
-  background-position: 100% 100%;
-  background: linear-gradient(
-    135deg,
-    rgba(255, 255, 255, 0.95) 0%,
-    rgba(238, 242, 255, 0.85) 50%,
-    rgba(224, 231, 255, 0.8) 100%
-  );
-  border-color: rgba(165, 180, 252, 0.5);
-  color: #0f172a;
-  transform: translateY(-1px) scale(1.015);
-  box-shadow:
-    inset 0 1.5px 2px 0 rgba(255, 255, 255, 1),
-    0 6px 16px -2px rgba(99, 102, 241, 0.15);
+.btn-secondary:hover {
+  background: #e2e8f0;
 }
 
-.ios-btn-glass:active {
-  transform: translateY(1px) scale(0.97);
-  transition-duration: 0.1s;
+.btn-danger {
+  background: #e11d48;
+  color: #fff;
 }
 
-/* Danger / Rose Liquid Dissolve Button */
-.ios-btn-danger {
-  position: relative;
-  overflow: hidden;
-  background: linear-gradient(
-    135deg,
-    #e11d48 0%,
-    #f43f5e 40%,
-    #fb7185 80%,
-    #be123c 100%
-  );
-  background-size: 220% 220%;
-  color: #ffffff;
-  border: 1px solid rgba(255, 255, 255, 0.25);
-  box-shadow:
-    inset 0 1px 1px 0 rgba(255, 255, 255, 0.4),
-    0 4px 16px -2px rgba(225, 29, 72, 0.4);
-  transition: all 0.45s cubic-bezier(0.16, 1, 0.3, 1);
+.btn-danger:hover {
+  background: #be123c;
 }
 
-.ios-btn-danger:hover {
-  background-position: 100% 100%;
-  transform: translateY(-1.5px) scale(1.02);
-  box-shadow:
-    inset 0 1.5px 2px 0 rgba(255, 255, 255, 0.6),
-    0 8px 24px -3px rgba(225, 29, 72, 0.55);
-}
-
-.ios-btn-danger:active {
-  transform: translateY(1px) scale(0.97);
-  transition-duration: 0.1s;
-}
-
-/* Shimmer gleam across buttons */
-.ios-sheen {
-  position: relative;
-  overflow: hidden;
-}
-.ios-sheen::after {
-  content: '';
-  position: absolute;
-  top: 0;
-  left: 0;
-  width: 60%;
-  height: 100%;
-  background: linear-gradient(
-    90deg,
-    transparent,
-    rgba(255, 255, 255, 0.35),
-    transparent
-  );
-  transform: translateX(-150%) skewX(-20deg);
-  transition: none;
-}
-.ios-sheen:hover::after {
-  animation: iosGlassShimmer 1.1s cubic-bezier(0.16, 1, 0.3, 1);
+.btn-primary:active,
+.btn-secondary:active,
+.btn-danger:active {
+  transform: translateY(1px);
 }
 
 /* ========================================================
@@ -302,9 +116,8 @@
 
 .reveal-on-scroll {
   opacity: 0;
-  transform: translateY(28px) scale(0.985);
-  transition: opacity 0.75s cubic-bezier(0.16, 1, 0.3, 1),
-              transform 0.75s cubic-bezier(0.16, 1, 0.3, 1);
+  transform: translateY(8px);
+  transition: opacity 0.35s ease, transform 0.35s ease;
   will-change: opacity, transform;
 }
 
@@ -320,7 +133,7 @@
 .stagger-4 { transition-delay: 0.26s; }
 .stagger-5 { transition-delay: 0.33s; }
 
-/* Custom smooth iOS-styled scrollbars */
+/* Simple scrollbars */
 ::-webkit-scrollbar {
   width: 8px;
   height: 8px;
@@ -338,4 +151,12 @@
 }
 ::-webkit-scrollbar-thumb:hover {
   background: rgba(100, 116, 139, 0.7);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    scroll-behavior: auto !important;
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
 }

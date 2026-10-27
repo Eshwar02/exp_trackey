@@ -79,7 +79,7 @@ def export_csv(
 
     output = io.StringIO()
     writer = csv.writer(output)
-    writer.writerow(["ID", "Date", "Title", "Category", "Amount", "Notes"])
+    writer.writerow(["ID", "Date", "Title", "Category", "Amount (INR)", "Notes"])
 
     for exp in expenses:
         writer.writerow([

@@ -70,7 +70,7 @@ export default function ExpenseModal({ isOpen, onClose, onSubmit, initialData })
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/45 backdrop-blur-xl animate-in fade-in duration-200">
-      <div className="ios-glass-card max-w-md w-full shadow-2xl overflow-hidden border-white/80">
+      <div className="glass-card max-w-md w-full shadow-lg overflow-hidden">
         {/* Header */}
         <div className="px-6 py-5 border-b border-slate-200/50 flex items-center justify-between">
           <div>
@@ -106,7 +106,7 @@ export default function ExpenseModal({ isOpen, onClose, onSubmit, initialData })
               placeholder="e.g. Weekly Groceries"
               value={formData.title}
               onChange={(e) => setFormData({ ...formData, title: e.target.value })}
-              className="ios-glass-input w-full px-4 py-2.5 rounded-2xl text-sm"
+              className="glass-input w-full px-4 py-2.5 rounded-2xl text-sm"
             />
           </div>
 
@@ -114,7 +114,7 @@ export default function ExpenseModal({ isOpen, onClose, onSubmit, initialData })
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
               <label className="block text-[11px] font-bold text-slate-600 uppercase tracking-wider mb-1.5">
-                Amount ($)
+                Amount (₹)
               </label>
               <input
                 type="number"
@@ -124,7 +124,7 @@ export default function ExpenseModal({ isOpen, onClose, onSubmit, initialData })
                 placeholder="0.00"
                 value={formData.amount}
                 onChange={(e) => setFormData({ ...formData, amount: e.target.value })}
-                className="ios-glass-input w-full px-4 py-2.5 rounded-2xl text-sm font-bold text-slate-900"
+                className="glass-input w-full px-4 py-2.5 rounded-2xl text-sm font-bold text-slate-900"
               />
             </div>
 
@@ -135,7 +135,7 @@ export default function ExpenseModal({ isOpen, onClose, onSubmit, initialData })
               <select
                 value={formData.category}
                 onChange={(e) => setFormData({ ...formData, category: e.target.value })}
-                className="ios-glass-input w-full px-3.5 py-2.5 rounded-2xl text-sm text-slate-700 cursor-pointer"
+                className="glass-input w-full px-3.5 py-2.5 rounded-2xl text-sm text-slate-700 cursor-pointer"
               >
                 {CATEGORIES.map((cat) => (
                   <option key={cat} value={cat}>
@@ -156,7 +156,7 @@ export default function ExpenseModal({ isOpen, onClose, onSubmit, initialData })
               required
               value={formData.date}
               onChange={(e) => setFormData({ ...formData, date: e.target.value })}
-              className="ios-glass-input w-full px-4 py-2.5 rounded-2xl text-sm text-slate-700"
+              className="glass-input w-full px-4 py-2.5 rounded-2xl text-sm text-slate-700"
             />
           </div>
 
@@ -170,7 +170,7 @@ export default function ExpenseModal({ isOpen, onClose, onSubmit, initialData })
               placeholder="Add details, store name, tags..."
               value={formData.notes}
               onChange={(e) => setFormData({ ...formData, notes: e.target.value })}
-              className="ios-glass-input w-full px-4 py-2.5 rounded-2xl text-sm resize-none"
+              className="glass-input w-full px-4 py-2.5 rounded-2xl text-sm resize-none"
             />
           </div>
 
@@ -179,14 +179,14 @@ export default function ExpenseModal({ isOpen, onClose, onSubmit, initialData })
             <button
               type="button"
               onClick={onClose}
-              className="ios-btn-glass px-4 py-2.5 text-xs font-bold rounded-xl"
+              className="btn-secondary px-4 py-2.5 text-xs font-bold rounded-xl"
             >
               Cancel
             </button>
             <button
               type="submit"
               disabled={loading}
-              className="ios-btn-primary ios-sheen inline-flex items-center gap-1.5 px-5 py-2.5 text-xs font-bold rounded-xl shadow-md disabled:opacity-50"
+              className="btn-primary inline-flex items-center gap-1.5 px-5 py-2.5 text-xs font-bold rounded-xl shadow-md disabled:opacity-50"
             >
               <Check className="w-4 h-4" />
               <span>{loading ? 'Saving...' : initialData ? 'Update Expense' : 'Add Expense'}</span>

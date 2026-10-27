@@ -38,7 +38,7 @@ CREATE TABLE IF NOT EXISTS public.expenses (
 );
 
 COMMENT ON TABLE  public.expenses IS 'Individual expense records per user';
-COMMENT ON COLUMN public.expenses.amount   IS 'Stored in base currency unit (e.g. USD). Always positive.';
+COMMENT ON COLUMN public.expenses.amount   IS 'Stored in Indian rupees (INR). Always positive.';
 COMMENT ON COLUMN public.expenses.category IS 'E.g. Food & Dining, Transportation, Healthcare …';
 
 -- ─────────────────────────────────────────────

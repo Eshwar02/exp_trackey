@@ -45,7 +45,7 @@ export default function ExpenseFilter({ filters, setFilters, onReset }) {
   );
 
   return (
-    <div className="ios-glass-card p-5 mb-6 space-y-4 reveal-on-scroll stagger-3">
+    <div className="glass-card p-6 sm:p-7 mb-8 space-y-5 reveal-on-scroll stagger-3">
       {/* Top row: search & quick filters */}
       <div className="flex flex-col md:flex-row gap-3.5">
         {/* Search */}
@@ -56,7 +56,7 @@ export default function ExpenseFilter({ filters, setFilters, onReset }) {
             placeholder="Search by title or notes..."
             value={filters.search}
             onChange={(e) => handleChange('search', e.target.value)}
-            className="ios-glass-input w-full pl-10 pr-4 py-2.5 rounded-2xl text-sm placeholder:text-slate-400 text-slate-800"
+            className="glass-input w-full pl-10 pr-4 py-2.5 rounded-2xl text-sm placeholder:text-slate-400 text-slate-800"
           />
         </div>
 
@@ -65,7 +65,7 @@ export default function ExpenseFilter({ filters, setFilters, onReset }) {
           <select
             value={filters.category}
             onChange={(e) => handleChange('category', e.target.value)}
-            className="ios-glass-input w-full px-3.5 py-2.5 rounded-2xl text-sm text-slate-700 cursor-pointer"
+            className="glass-input w-full px-3.5 py-2.5 rounded-2xl text-sm text-slate-700 cursor-pointer"
           >
             <option value="">All Categories</option>
             {CATEGORIES.map((cat) => (
@@ -84,7 +84,7 @@ export default function ExpenseFilter({ filters, setFilters, onReset }) {
               const [sb, so] = e.target.value.split('_');
               setFilters((prev) => ({ ...prev, sort_by: sb, sort_order: so }));
             }}
-            className="ios-glass-input w-full px-3.5 py-2.5 rounded-2xl text-sm text-slate-700 cursor-pointer"
+            className="glass-input w-full px-3.5 py-2.5 rounded-2xl text-sm text-slate-700 cursor-pointer"
           >
             <option value="date_desc">Newest Date</option>
             <option value="date_asc">Oldest Date</option>
@@ -106,21 +106,21 @@ export default function ExpenseFilter({ filters, setFilters, onReset }) {
             onClick={() => handleQuickDate('all')}
             className={`px-3 py-1.5 rounded-xl font-semibold transition-all duration-300 ${
               !filters.start_date && !filters.end_date
-                ? 'ios-btn-primary text-white shadow-xs'
-                : 'ios-btn-glass text-slate-700'
+                ? 'btn-primary text-white shadow-xs'
+                : 'btn-secondary text-slate-700'
             }`}
           >
             All
           </button>
           <button
             onClick={() => handleQuickDate('this_month')}
-            className="ios-btn-glass px-3 py-1.5 rounded-xl font-semibold text-slate-700"
+            className="btn-secondary px-3 py-1.5 rounded-xl font-semibold text-slate-700"
           >
             This Month
           </button>
           <button
             onClick={() => handleQuickDate('last_30')}
-            className="ios-btn-glass px-3 py-1.5 rounded-xl font-semibold text-slate-700"
+            className="btn-secondary px-3 py-1.5 rounded-xl font-semibold text-slate-700"
           >
             Last 30 Days
           </button>
@@ -132,20 +132,20 @@ export default function ExpenseFilter({ filters, setFilters, onReset }) {
             type="date"
             value={filters.start_date}
             onChange={(e) => handleChange('start_date', e.target.value)}
-            className="ios-glass-input px-2.5 py-1.5 rounded-xl text-slate-700 text-xs"
+            className="glass-input px-2.5 py-1.5 rounded-xl text-slate-700 text-xs"
           />
           <span className="text-slate-400 font-medium">to</span>
           <input
             type="date"
             value={filters.end_date}
             onChange={(e) => handleChange('end_date', e.target.value)}
-            className="ios-glass-input px-2.5 py-1.5 rounded-xl text-slate-700 text-xs"
+            className="glass-input px-2.5 py-1.5 rounded-xl text-slate-700 text-xs"
           />
 
           {hasActiveFilters && (
             <button
               onClick={onReset}
-              className="ios-btn-danger ios-sheen inline-flex items-center gap-1 px-3 py-1.5 rounded-xl text-xs font-bold shadow-xs transition-all"
+              className="btn-danger inline-flex items-center gap-1 px-3 py-1.5 rounded-xl text-xs font-bold shadow-xs transition-all"
             >
               <X className="w-3.5 h-3.5" />
               Reset

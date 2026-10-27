@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { Edit2, Trash2, Calendar, AlertTriangle } from 'lucide-react';
+import { formatCurrency } from '../utils/currency';
 
 const CATEGORY_STYLES = {
   'Food & Dining': 'bg-emerald-500/15 text-emerald-700 border-emerald-500/30 shadow-xs shadow-emerald-500/10',
@@ -25,7 +26,7 @@ export default function ExpenseTable({ expenses, loading, onEdit, onDelete }) {
 
   if (loading) {
     return (
-      <div className="ios-glass-card p-12 text-center reveal-on-scroll stagger-4">
+      <div className="glass-card p-12 text-center reveal-on-scroll stagger-4">
         <div className="inline-block w-9 h-9 border-3 border-emerald-500 border-t-transparent rounded-full animate-spin mb-3"></div>
         <p className="text-sm font-semibold text-slate-500">Loading your expenses...</p>
       </div>
@@ -34,7 +35,7 @@ export default function ExpenseTable({ expenses, loading, onEdit, onDelete }) {
 
   if (expenses.length === 0) {
     return (
-      <div className="ios-glass-card p-12 text-center reveal-on-scroll stagger-4 border-dashed border-slate-300/80">
+      <div className="glass-card p-12 text-center reveal-on-scroll stagger-4 border-dashed border-slate-300/80">
         <div className="w-16 h-16 bg-emerald-500/15 rounded-3xl flex items-center justify-center text-3xl mx-auto mb-4 border border-emerald-500/30 shadow-inner">
           💸
         </div>
@@ -48,7 +49,7 @@ export default function ExpenseTable({ expenses, loading, onEdit, onDelete }) {
 
   return (
     <>
-      <div className="ios-glass-card overflow-hidden reveal-on-scroll stagger-4">
+      <div className="glass-card overflow-hidden reveal-on-scroll stagger-4">
         <div className="overflow-x-auto">
           <table className="w-full text-left border-collapse">
             <thead>
@@ -57,7 +58,7 @@ export default function ExpenseTable({ expenses, loading, onEdit, onDelete }) {
                 <th className="py-4 px-4">Title</th>
                 <th className="py-4 px-4">Category</th>
                 <th className="py-4 px-4 hidden md:table-cell">Notes</th>
-                <th className="py-4 px-4 text-right">Amount</th>
+                <th className="py-4 px-4 text-right">Amount (INR)</th>
                 <th className="py-4 px-4 sm:px-6 text-right">Actions</th>
               </tr>
             </thead>
@@ -108,7 +109,7 @@ export default function ExpenseTable({ expenses, loading, onEdit, onDelete }) {
 
                     {/* Amount */}
                     <td className="py-4 px-4 text-right font-black text-slate-900 whitespace-nowrap tracking-tight">
-                      ${expense.amount.toFixed(2)}
+                      {formatCurrency(expense.amount)}
                     </td>
 
                     {/* Actions */}
@@ -138,10 +139,9 @@ export default function ExpenseTable({ expenses, loading, onEdit, onDelete }) {
         </div>
       </div>
 
-      {/* iOS 27 Delete Confirmation Modal */}
       {deleteId && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/40 backdrop-blur-md animate-in fade-in duration-200">
-          <div className="ios-glass-card max-w-sm w-full p-6 text-center border-white/80 shadow-2xl">
+          <div className="glass-card max-w-sm w-full p-6 text-center shadow-lg">
             <div className="w-13 h-13 bg-rose-500/15 text-rose-600 rounded-3xl flex items-center justify-center mx-auto mb-3.5 border border-rose-500/25">
               <AlertTriangle className="w-6 h-6" />
             </div>
@@ -152,13 +152,13 @@ export default function ExpenseTable({ expenses, loading, onEdit, onDelete }) {
             <div className="flex items-center justify-center space-x-3">
               <button
                 onClick={() => setDeleteId(null)}
-                className="ios-btn-glass px-4 py-2.5 text-xs font-bold rounded-xl flex-1"
+                className="btn-secondary px-4 py-2.5 text-xs font-bold rounded-xl flex-1"
               >
                 Cancel
               </button>
               <button
                 onClick={confirmDelete}
-                className="ios-btn-danger ios-sheen px-4 py-2.5 text-xs font-bold rounded-xl flex-1"
+                className="btn-danger px-4 py-2.5 text-xs font-bold rounded-xl flex-1"
               >
                 Delete
               </button>

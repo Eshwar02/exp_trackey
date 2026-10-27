@@ -11,7 +11,7 @@ A modern, full-stack Personal Expense Tracker built following the specification 
   - Password hashing with Bcrypt.
   - Strict user data isolation (users only access their own records).
 
-- 💳 **Expense Management (CRUD):**
+- 💳 **Expense Management (INR):** All expense and budget amounts use Indian rupees (₹).
   - Add, view, edit, and delete expense entries.
   - Categorization (Food & Dining, Transport, Housing & Utilities, Entertainment, Healthcare, etc.).
   - Date picking and optional detailed notes.
@@ -105,6 +105,8 @@ PYTHONPATH=backend backend/venv/bin/pytest backend/tests/test_api.py -v
 Tests cover authentication, user isolation, CRUD operations, analytics aggregations, CSV exports, and monthly budget tracking.
 
 ## 💰 Monthly Budgets
+
+All API and dashboard amounts use INR. CSV exports label amounts as INR.
 
 - `GET /api/budgets` lists the authenticated user's budgets with current expense totals.
 - `PUT /api/budgets/YYYY-MM` creates or updates a month budget. Body: `{"month":"YYYY-MM","amount":1200}`.

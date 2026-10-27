@@ -17,11 +17,10 @@ export default function App() {
   if (loading) {
     return (
       <div className="relative min-h-screen flex items-center justify-center bg-slate-900 overflow-hidden">
-        <div className="absolute -top-24 -left-24 w-96 h-96 rounded-full bg-emerald-500/20 blur-3xl ios-bg-orb-1" />
-        <div className="absolute top-1/2 -right-32 w-96 h-96 rounded-full bg-cyan-500/15 blur-3xl ios-bg-orb-2" />
-        <div className="relative z-10 ios-glass-card px-8 py-6 flex flex-col items-center gap-3">
+        <div className="auth-page absolute inset-0" />
+        <div className="auth-surface relative z-10 px-8 py-6 flex flex-col items-center gap-3">
           <div className="w-9 h-9 border-3 border-emerald-500 border-t-transparent rounded-full animate-spin"></div>
-          <p className="text-xs font-bold text-slate-700 uppercase tracking-widest">
+          <p className="text-xs font-semibold text-white/90">
             Loading Trackey...
           </p>
         </div>

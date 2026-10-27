@@ -14,6 +14,7 @@ import {
 } from 'chart.js';
 import { Line, Doughnut } from 'react-chartjs-2';
 import { PieChart, TrendingUp } from 'lucide-react';
+import { formatCurrency, formatCurrencyAxis } from '../utils/currency';
 
 ChartJS.register(
   CategoryScale,
@@ -42,12 +43,12 @@ const CATEGORY_COLORS = [
 export default function AnalyticsCharts({ analytics, loading }) {
   if (loading) {
     return (
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 my-6 reveal-on-scroll stagger-2">
-        <div className="h-80 ios-glass-card p-6 flex flex-col items-center justify-center text-slate-400">
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 my-8 reveal-on-scroll stagger-2">
+        <div className="h-80 glass-card p-6 flex flex-col items-center justify-center text-slate-400">
           <div className="w-8 h-8 border-3 border-emerald-500/50 border-t-transparent rounded-full animate-spin mb-3"></div>
           <span className="text-xs font-semibold uppercase tracking-wider text-slate-400">Loading chart analytics...</span>
         </div>
-        <div className="h-80 ios-glass-card p-6 flex flex-col items-center justify-center text-slate-400">
+        <div className="h-80 glass-card p-6 flex flex-col items-center justify-center text-slate-400">
           <div className="w-8 h-8 border-3 border-indigo-500/50 border-t-transparent rounded-full animate-spin mb-3"></div>
           <span className="text-xs font-semibold uppercase tracking-wider text-slate-400">Loading chart analytics...</span>
         </div>
@@ -63,7 +64,7 @@ export default function AnalyticsCharts({ analytics, loading }) {
     labels: monthlyLabels.length > 0 ? monthlyLabels : ['No Data'],
     datasets: [
       {
-        label: 'Monthly Spending ($)',
+        label: 'Monthly Spending (INR)',
         data: monthlyValues.length > 0 ? monthlyValues : [0],
         borderColor: '#10b981',
         backgroundColor: (context) => {
@@ -78,7 +79,7 @@ export default function AnalyticsCharts({ analytics, loading }) {
         fill: true,
         tension: 0.42,
         pointBackgroundColor: '#10b981',
-        pointBorderColor: '#ffffff',
+        pointBorderColor: '#f1f5f9',
         pointBorderWidth: 2,
         pointRadius: 4,
         pointHoverRadius: 7,
@@ -101,7 +102,7 @@ export default function AnalyticsCharts({ analytics, loading }) {
         padding: 10,
         cornerRadius: 12,
         callbacks: {
-          label: (context) => ` $${context.raw.toFixed(2)}`,
+          label: (context) => formatCurrency(context.raw),
         },
       },
     },
@@ -109,7 +110,7 @@ export default function AnalyticsCharts({ analytics, loading }) {
       y: {
         beginAtZero: true,
         ticks: {
-          callback: (value) => `$${value}`,
+          callback: (value) => formatCurrencyAxis(value),
           font: { size: 11, weight: '500' },
           color: '#64748b',
         },
@@ -141,7 +142,7 @@ export default function AnalyticsCharts({ analytics, loading }) {
         data: categoryValues.length > 0 ? categoryValues : [1],
         backgroundColor: categoryValues.length > 0 ? CATEGORY_COLORS : ['#e2e8f0'],
         borderWidth: 3,
-        borderColor: '#ffffff',
+        borderColor: '#f1f5f9',
         hoverOffset: 6,
       },
     ],
@@ -175,7 +176,7 @@ export default function AnalyticsCharts({ analytics, loading }) {
           label: (context) => {
             const label = context.label || '';
             const val = context.raw || 0;
-            return ` ${label}: $${Number(val).toFixed(2)}`;
+            return ` ${label}: ${formatCurrency(val)}`;
           },
         },
       },
@@ -184,9 +185,8 @@ export default function AnalyticsCharts({ analytics, loading }) {
   };
 
   return (
-    <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 my-6">
-      {/* Monthly Trend Glass Card */}
-      <div className="ios-glass-card p-6 reveal-on-scroll stagger-2 flex flex-col group">
+    <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 my-8">
+      <div className="glass-card p-7 reveal-on-scroll stagger-2 flex flex-col">
         <div className="flex items-center justify-between mb-5">
           <div className="flex items-center space-x-3">
             <div className="p-2.5 rounded-2xl bg-emerald-500/15 text-emerald-600 border border-emerald-500/20 backdrop-blur-md transition-transform group-hover:scale-105">
@@ -194,7 +194,7 @@ export default function AnalyticsCharts({ analytics, loading }) {
             </div>
             <div>
               <h4 className="text-sm font-extrabold text-slate-800 tracking-tight">Monthly Spending Trend</h4>
-              <p className="text-xs text-slate-500">Historical expenses with smooth inertia</p>
+              <p className="text-sm text-slate-600 mt-1">Monthly totals</p>
             </div>
           </div>
         </div>
@@ -203,8 +203,7 @@ export default function AnalyticsCharts({ analytics, loading }) {
         </div>
       </div>
 
-      {/* Category Breakdown Glass Card */}
-      <div className="ios-glass-card p-6 reveal-on-scroll stagger-3 flex flex-col group">
+      <div className="glass-card p-7 reveal-on-scroll stagger-3 flex flex-col">
         <div className="flex items-center justify-between mb-5">
           <div className="flex items-center space-x-3">
             <div className="p-2.5 rounded-2xl bg-indigo-500/15 text-indigo-600 border border-indigo-500/20 backdrop-blur-md transition-transform group-hover:scale-105">
@@ -212,7 +211,7 @@ export default function AnalyticsCharts({ analytics, loading }) {
             </div>
             <div>
               <h4 className="text-sm font-extrabold text-slate-800 tracking-tight">Expense by Category</h4>
-              <p className="text-xs text-slate-500">Proportional spending distribution</p>
+              <p className="text-sm text-slate-600 mt-1">Spending split by category</p>
             </div>
           </div>
         </div>
