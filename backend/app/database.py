@@ -2,10 +2,20 @@ from sqlalchemy import create_engine
 from sqlalchemy.orm import declarative_base, sessionmaker
 from .config import settings
 
-db_url = settings.DATABASE_URL
-# Supabase and Heroku provide 'postgres://', SQLAlchemy 2.0 requires 'postgresql://'
-if db_url.startswith("postgres://"):
-    db_url = db_url.replace("postgres://", "postgresql://", 1)
+def normalize_database_url(url: str) -> str:
+    """Use the installed psycopg2 driver for all supported PostgreSQL URL forms."""
+    prefixes = (
+        ("postgresql+psycopg://", "postgresql+psycopg2://"),
+        ("postgres://", "postgresql+psycopg2://"),
+        ("postgresql://", "postgresql+psycopg2://"),
+    )
+    for old, new in prefixes:
+        if url.startswith(old):
+            return url.replace(old, new, 1)
+    return url
+
+
+db_url = normalize_database_url(settings.DATABASE_URL)
 
 if settings.ENVIRONMENT.lower() == "production" and not db_url.startswith("postgresql"):
     raise RuntimeError("Production requires a PostgreSQL DATABASE_URL (for example, Supabase PostgreSQL).")

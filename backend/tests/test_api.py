@@ -5,7 +5,7 @@ from sqlalchemy.orm import sessionmaker
 from sqlalchemy.pool import StaticPool
 
 from app.main import app
-from app.database import Base, get_db
+from app.database import Base, get_db, normalize_database_url
 
 # Use in-memory SQLite for testing
 SQLALCHEMY_DATABASE_URL = "sqlite:///:memory:"
@@ -25,6 +25,13 @@ def override_get_db():
         db.close()
 
 app.dependency_overrides[get_db] = override_get_db
+
+
+@pytest.mark.parametrize("scheme", ["postgres://", "postgresql://", "postgresql+psycopg://"])
+def test_postgres_urls_select_installed_psycopg2_driver(scheme):
+    normalized = normalize_database_url(f"{scheme}user:pass@db.example.test:5432/postgres")
+    assert normalized.startswith("postgresql+psycopg2://")
+
 
 @pytest.fixture(autouse=True)
 def setup_database():
