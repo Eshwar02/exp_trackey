@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { X, Check } from 'lucide-react';
 import { CATEGORIES } from './ExpenseFilter';
 
@@ -12,6 +12,23 @@ export default function ExpenseModal({ isOpen, onClose, onSubmit, initialData, a
   });
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
+  const [isClosing, setIsClosing] = useState(false);
+  const closeTimer = useRef(null);
+
+  useEffect(() => {
+    if (isOpen) setIsClosing(false);
+    return () => clearTimeout(closeTimer.current);
+  }, [isOpen]);
+
+  const closeWithAnimation = () => {
+    if (isClosing) return;
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      onClose();
+      return;
+    }
+    setIsClosing(true);
+    closeTimer.current = setTimeout(onClose, 740);
+  };
 
   useEffect(() => {
     if (initialData) {
@@ -60,7 +77,7 @@ export default function ExpenseModal({ isOpen, onClose, onSubmit, initialData, a
         ...formData,
         amount: parsedAmount,
       });
-      onClose();
+      closeWithAnimation();
     } catch (err) {
       setError(err.response?.data?.detail || 'Failed to save expense');
     } finally {
@@ -69,9 +86,9 @@ export default function ExpenseModal({ isOpen, onClose, onSubmit, initialData, a
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/45 backdrop-blur-xl animate-in fade-in duration-200">
+    <div className={`expense-modal-backdrop fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/45 backdrop-blur-xl${isClosing ? ' is-closing' : ''}`}>
       <div
-        className="expense-genie glass-card max-w-md w-full shadow-lg overflow-hidden"
+        className={`expense-genie glass-card max-w-md w-full shadow-lg overflow-hidden${isClosing ? ' is-closing' : ''}`}
         style={animationOrigin ? {
           '--genie-screen-x': `${animationOrigin.x}px`,
           '--genie-screen-y': `${animationOrigin.y}px`,
@@ -86,7 +103,7 @@ export default function ExpenseModal({ isOpen, onClose, onSubmit, initialData, a
             <p className="text-xs text-slate-500 font-medium">Capture details with instant synch</p>
           </div>
           <button
-            onClick={onClose}
+            onClick={closeWithAnimation}
             className="p-2 rounded-xl text-slate-400 hover:text-slate-700 hover:bg-slate-200/50 transition-colors active:scale-90"
           >
             <X className="w-5 h-5" />
@@ -184,7 +201,7 @@ export default function ExpenseModal({ isOpen, onClose, onSubmit, initialData, a
           <div className="pt-3 border-t border-slate-200/50 flex items-center justify-end space-x-3">
             <button
               type="button"
-              onClick={onClose}
+              onClick={closeWithAnimation}
               className="btn-secondary px-4 py-2.5 text-xs font-bold rounded-xl"
             >
               Cancel
