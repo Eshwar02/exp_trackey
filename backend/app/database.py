@@ -7,6 +7,9 @@ db_url = settings.DATABASE_URL
 if db_url.startswith("postgres://"):
     db_url = db_url.replace("postgres://", "postgresql://", 1)
 
+if settings.ENVIRONMENT.lower() == "production" and not db_url.startswith("postgresql"):
+    raise RuntimeError("Production requires a PostgreSQL DATABASE_URL (for example, Supabase PostgreSQL).")
+
 connect_args = {}
 if db_url.startswith("sqlite"):
     connect_args = {"check_same_thread": False}
@@ -14,7 +17,10 @@ if db_url.startswith("sqlite"):
 engine = create_engine(
     db_url,
     connect_args=connect_args,
-    pool_pre_ping=True
+    pool_pre_ping=True,
+    pool_size=5,
+    max_overflow=5,
+    pool_recycle=1800 if db_url.startswith("postgresql") else -1,
 )
 
 SessionLocal = sessionmaker(autocommit=False, autoflush=False, bind=engine)

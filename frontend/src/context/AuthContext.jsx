@@ -48,7 +48,12 @@ export const AuthProvider = ({ children }) => {
     return userData;
   };
 
-  const logout = () => {
+  const logout = async () => {
+    try {
+      if (localStorage.getItem('token')) await authAPI.logout();
+    } catch (err) {
+      // Clear local credentials even if the network is unavailable.
+    }
     localStorage.removeItem('token');
     localStorage.removeItem('user');
     setUser(null);

@@ -39,6 +39,7 @@ export const authAPI = {
   register: (data) => api.post('/auth/register', data),
   login: (data) => api.post('/auth/login', data),
   getMe: () => api.get('/auth/me'),
+  logout: () => api.post('/auth/logout'),
 };
 
 export const expenseAPI = {
@@ -63,6 +64,12 @@ export const expenseAPI = {
 
 export const analyticsAPI = {
   get: (params) => api.get('/analytics', { params }),
+};
+
+export const budgetAPI = {
+  list: () => api.get('/budgets'),
+  set: (month, amount) => api.put(`/budgets/${month}`, { month, amount }),
+  delete: (month) => api.delete(`/budgets/${month}`),
 };
 
 export default api;

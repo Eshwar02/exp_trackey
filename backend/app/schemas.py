@@ -1,4 +1,4 @@
-from datetime import date, datetime
+from datetime import date as DateType, datetime
 from typing import Optional, List, Dict
 from pydantic import BaseModel, Field, ConfigDict
 
@@ -35,7 +35,7 @@ class ExpenseBase(BaseModel):
     title: str = Field(..., min_length=1, max_length=100)
     amount: float = Field(..., gt=0)
     category: str = Field(..., min_length=1, max_length=50)
-    date: date
+    date: DateType
     notes: Optional[str] = None
 
 class ExpenseCreate(ExpenseBase):
@@ -45,7 +45,7 @@ class ExpenseUpdate(BaseModel):
     title: Optional[str] = Field(None, min_length=1, max_length=100)
     amount: Optional[float] = Field(None, gt=0)
     category: Optional[str] = Field(None, min_length=1, max_length=50)
-    date: Optional[date] = None
+    date: Optional[DateType] = None
     notes: Optional[str] = None
 
 class ExpenseOut(ExpenseBase):
@@ -73,3 +73,17 @@ class AnalyticsResponse(BaseModel):
     top_category: Optional[str]
     categories: List[CategorySummary]
     monthly_trend: List[MonthlySummary]
+
+
+class BudgetIn(BaseModel):
+    month: str = Field(..., pattern=r"^\d{4}-(0[1-9]|1[0-2])$")
+    amount: float = Field(..., gt=0, le=1000000000)
+
+
+class BudgetOut(BudgetIn):
+    id: int
+    spent: float
+    remaining: float
+    percentage: float
+
+    model_config = ConfigDict(from_attributes=True)

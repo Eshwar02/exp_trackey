@@ -5,15 +5,13 @@
 -- ============================================================
 
 -- ─────────────────────────────────────────────
--- 0. CLEAN SLATE (safe re-run with DROP IF EXISTS)
+-- 0. CREATE TABLES WITHOUT DROPPING EXISTING USER DATA
 -- ─────────────────────────────────────────────
-DROP TABLE IF EXISTS public.expenses CASCADE;
-DROP TABLE IF EXISTS public.users   CASCADE;
 
 -- ─────────────────────────────────────────────
 -- 1. USERS TABLE
 -- ─────────────────────────────────────────────
-CREATE TABLE public.users (
+CREATE TABLE IF NOT EXISTS public.users (
     id              SERIAL          PRIMARY KEY,
     username        VARCHAR(50)     UNIQUE NOT NULL,
     email           VARCHAR(120)    UNIQUE NOT NULL,
@@ -27,7 +25,7 @@ COMMENT ON COLUMN public.users.hashed_password IS 'bcrypt hash — never store p
 -- ─────────────────────────────────────────────
 -- 2. EXPENSES TABLE
 -- ─────────────────────────────────────────────
-CREATE TABLE public.expenses (
+CREATE TABLE IF NOT EXISTS public.expenses (
     id          SERIAL          PRIMARY KEY,
     user_id     INTEGER         NOT NULL
                     REFERENCES public.users(id) ON DELETE CASCADE,
@@ -47,23 +45,23 @@ COMMENT ON COLUMN public.expenses.category IS 'E.g. Food & Dining, Transportatio
 -- 3. PERFORMANCE INDEXES
 -- ─────────────────────────────────────────────
 -- Fast lookup of all expenses for a user (most common query)
-CREATE INDEX idx_expenses_user_id
+CREATE INDEX IF NOT EXISTS idx_expenses_user_id
     ON public.expenses(user_id);
 
 -- Filter by category
-CREATE INDEX idx_expenses_category
+CREATE INDEX IF NOT EXISTS idx_expenses_category
     ON public.expenses(category);
 
 -- Filter / sort by date
-CREATE INDEX idx_expenses_date
+CREATE INDEX IF NOT EXISTS idx_expenses_date
     ON public.expenses(date DESC);
 
 -- Combined: user + date (used by dashboard & analytics)
-CREATE INDEX idx_expenses_user_date
+CREATE INDEX IF NOT EXISTS idx_expenses_user_date
     ON public.expenses(user_id, date DESC);
 
 -- Combined: user + category (used by analytics grouping)
-CREATE INDEX idx_expenses_user_category
+CREATE INDEX IF NOT EXISTS idx_expenses_user_category
     ON public.expenses(user_id, category);
 
 -- ─────────────────────────────────────────────
@@ -78,25 +76,19 @@ CREATE INDEX idx_expenses_user_category
 ALTER TABLE public.users    ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.expenses ENABLE ROW LEVEL SECURITY;
 
--- Permissive: backend service role has full access
-CREATE POLICY "backend_full_access_users"
-    ON public.users
-    FOR ALL
-    USING (true)
-    WITH CHECK (true);
-
-CREATE POLICY "backend_full_access_expenses"
-    ON public.expenses
-    FOR ALL
-    USING (true)
-    WITH CHECK (true);
+-- The application accesses these tables through its server-side PostgreSQL
+-- connection. Do not expose user data to publishable-key clients.
+DROP POLICY IF EXISTS "backend_full_access_users" ON public.users;
+DROP POLICY IF EXISTS "backend_full_access_expenses" ON public.expenses;
+REVOKE ALL PRIVILEGES ON TABLE public.users, public.expenses FROM PUBLIC, anon, authenticated;
+REVOKE ALL PRIVILEGES ON SEQUENCE public.users_id_seq, public.expenses_id_seq FROM PUBLIC, anon, authenticated;
 
 -- ─────────────────────────────────────────────
 -- 5. HELPER VIEWS  (optional, useful in Supabase Studio)
 -- ─────────────────────────────────────────────
 
 -- Per-user total spending by category
-CREATE OR REPLACE VIEW public.v_category_totals AS
+CREATE OR REPLACE VIEW public.v_category_totals WITH (security_invoker = true) AS
 SELECT
     e.user_id,
     u.username,
@@ -109,7 +101,7 @@ GROUP BY e.user_id, u.username, e.category
 ORDER BY e.user_id, total_amount DESC;
 
 -- Per-user monthly spending trend
-CREATE OR REPLACE VIEW public.v_monthly_trend AS
+CREATE OR REPLACE VIEW public.v_monthly_trend WITH (security_invoker = true) AS
 SELECT
     e.user_id,
     u.username,
@@ -120,6 +112,8 @@ FROM public.expenses e
 JOIN public.users    u ON u.id = e.user_id
 GROUP BY e.user_id, u.username, TO_CHAR(e.date, 'YYYY-MM')
 ORDER BY e.user_id, month;
+
+REVOKE ALL PRIVILEGES ON TABLE public.v_category_totals, public.v_monthly_trend FROM PUBLIC, anon, authenticated;
 
 -- ─────────────────────────────────────────────
 -- 6. VERIFY — run these SELECTs to confirm

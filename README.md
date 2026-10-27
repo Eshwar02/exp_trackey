@@ -26,17 +26,15 @@ A modern, full-stack Personal Expense Tracker built following the specification 
   - Metric summary cards (Total Spending, Top Category, Daily Average, Total Entries).
   - Monthly spending trend line chart using **Chart.js**.
   - Proportional category distribution doughnut chart using **Chart.js**.
+- 🎯 **Monthly Budgets:** Set a month-specific spending limit and track spend, remaining balance, and over-budget status.
 
-- 📥 **Bonus Features (From PDF):**
-  - One-click CSV export of transaction history (`/api/expenses/export/csv`).
-  - Docker containerization ready (`Dockerfile`, `docker-compose.yml`).
-  - Automated test suite with `pytest`.
+- 📥 **Bonus Features:** One-click CSV export (`/api/expenses/export/csv`), backend Docker image, and a pytest suite.
 
 ---
 
 ## 🛠️ Tech Stack
 
-- **Backend:** Python 3, FastAPI, SQLAlchemy ORM, SQLite (PostgreSQL compatible), Pydantic v2, PyJWT, Bcrypt, Pytest.
+- **Backend:** Python 3, FastAPI, SQLAlchemy ORM, Supabase PostgreSQL (SQLite for local development), Pydantic v2, PyJWT, Bcrypt, Pytest.
 - **Frontend:** React 18, Vite, Tailwind CSS, Chart.js & react-chartjs-2, Lucide icons, Axios.
 
 ---
@@ -44,18 +42,31 @@ A modern, full-stack Personal Expense Tracker built following the specification 
 ## 🗄️ Supabase PostgreSQL Setup
 
 1. **Apply Database Schema:**
-   - Go to your Supabase project dashboard (`dfekravhewzsnilspkiw`).
-   - Open the **SQL Editor**.
-   - Paste and run the contents of [`supabase/migrations/20261024_init.sql`](supabase/migrations/20261024_init.sql).
+   - Use the migration files in `supabase/migrations/` in filename order. They create the core tables, monthly budgets, persistent JWT revocations, and restrict direct access through publishable keys.
+   - For an existing project, apply [`supabase/migrations/20261027141529_complete_supabase_integration.sql`](supabase/migrations/20261027141529_complete_supabase_integration.sql) followed by [`supabase/migrations/20261027162740_repair_monthly_budget_month_constraint.sql`](supabase/migrations/20261027162740_repair_monthly_budget_month_constraint.sql). Both preserve existing user data.
 
-2. **Verify Database Connection:**
-   ```bash
-   export DATABASE_URL="postgresql://postgres.dfekravhewzsnilspkiw:[YOUR-DB-PASSWORD]@aws-0-[region].pooler.supabase.com:6543/postgres"
-   backend/venv/bin/python scripts/test_supabase_connection.py
-   ```
+2. **Configure the backend:** Set `DATABASE_URL` to the PostgreSQL connection string shown under **Supabase Dashboard → Connect**. Keep it in the backend environment only. For a deployed backend, set `ENVIRONMENT=production`; startup then refuses to fall back to SQLite and expects migrations to have already run.
 
-3. **Deploy with Supabase:**
-   - Supply the `DATABASE_URL` environment variable in Render. The backend will automatically connect to Supabase PostgreSQL in production!
+## 🚀 Deployment
+
+### Backend on Render
+
+1. Create a Render **Web Service** from this repository and select `render.yaml` (or configure it manually).
+2. Set `DATABASE_URL` to your Supabase PostgreSQL connection string. Use the Supabase pooler URL when the host cannot reach the direct database port. Keep the URL private and configure it only in Render's backend environment.
+3. Set `SECRET_KEY` to a long random secret. Never use the development fallback in production.
+4. Deploy and confirm `https://<backend-host>/api/health` returns `{"status":"ok",...}`.
+
+### Frontend on Vercel
+
+1. Import the repository and set the Vercel **Root Directory** to `frontend`.
+2. Set `VITE_API_URL` to the backend origin, with no `/api` suffix (for example `https://<backend-host>`).
+3. Deploy and test registration, login, expense CRUD, CSV export, and budget updates against the deployed API.
+
+### Backend with Docker
+
+Build from the backend directory with `docker build -t trackey-api .` and run with `DATABASE_URL`, `SECRET_KEY`, and `PORT` configured. For persistent production data, use PostgreSQL rather than the container filesystem.
+
+The repository contains deployment configuration; a live deployment still requires connecting the user's Render, Supabase, and Vercel accounts and setting their secrets.
 
 ---
 
@@ -91,4 +102,11 @@ Run the backend test suite:
 ```bash
 PYTHONPATH=backend backend/venv/bin/pytest backend/tests/test_api.py -v
 ```
-All tests verify authentication, user isolation, CRUD operations, analytics aggregations, and CSV exports.
+Tests cover authentication, user isolation, CRUD operations, analytics aggregations, CSV exports, and monthly budget tracking.
+
+## 💰 Monthly Budgets
+
+- `GET /api/budgets` lists the authenticated user's budgets with current expense totals.
+- `PUT /api/budgets/YYYY-MM` creates or updates a month budget. Body: `{"month":"YYYY-MM","amount":1200}`.
+- `DELETE /api/budgets/YYYY-MM` removes that user's month budget.
+- The dashboard shows progress, remaining amount, and when spending exceeds the budget.

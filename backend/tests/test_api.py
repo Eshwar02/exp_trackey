@@ -69,6 +69,12 @@ def test_user_registration_and_login(client):
     assert login_res.status_code == 200
     assert "access_token" in login_res.json()
 
+    # Logout revokes the bearer token for subsequent API calls.
+    token = login_res.json()["access_token"]
+    auth_headers = {"Authorization": f"Bearer {token}"}
+    assert client.post("/api/auth/logout", headers=auth_headers).status_code == 204
+    assert client.get("/api/auth/me", headers=auth_headers).status_code == 401
+
     # Wrong password
     bad_login = client.post("/api/auth/login", json={
         "username": "caveman1",
@@ -124,11 +130,13 @@ def test_expense_crud_and_user_isolation(client):
     # User 1 updates expense
     update_res = client.put(f"/api/expenses/{exp1_id}", json={
         "title": "Mammoth Ribeye",
-        "amount": 55.00
+        "amount": 55.00,
+        "date": "2026-10-23"
     }, headers=headers1)
     assert update_res.status_code == 200
     assert update_res.json()["title"] == "Mammoth Ribeye"
     assert update_res.json()["amount"] == 55.00
+    assert update_res.json()["date"] == "2026-10-23"
 
     # User 1 exports CSV
     csv_res = client.get("/api/expenses/export/csv", headers=headers1)
@@ -174,3 +182,81 @@ def test_analytics_endpoint(client):
     assert len(data["categories"]) == 2
     assert len(data["monthly_trend"]) == 1
     assert data["monthly_trend"][0]["month"] == "2026-10"
+
+def test_analytics_monthly_trend_includes_zero_spend_months(client):
+    registered = client.post("/api/auth/register", json={
+        "username": "trenduser", "email": "trend@example.com", "password": "password123"
+    })
+    headers = {"Authorization": f"Bearer {registered.json()['access_token']}"}
+    for month, amount in (("2026-01", 10), ("2026-03", 30)):
+        client.post("/api/expenses", json={
+            "title": "Expense", "amount": amount, "category": "Other", "date": f"{month}-15"
+        }, headers=headers)
+    trend = client.get("/api/analytics", headers=headers).json()["monthly_trend"]
+    assert trend == [
+        {"month": "2026-01", "total": 10.0},
+        {"month": "2026-02", "total": 0.0},
+        {"month": "2026-03", "total": 30.0},
+    ]
+
+def test_monthly_budget_tracks_spending_and_is_user_scoped(client):
+    first = client.post("/api/auth/register", json={
+        "username": "budgetuser", "email": "budget@example.com", "password": "password123"
+    })
+    headers = {"Authorization": f"Bearer {first.json()['access_token']}"}
+    client.post("/api/expenses", json={
+        "title": "Groceries", "amount": 35.25, "category": "Food", "date": "2026-10-12"
+    }, headers=headers)
+
+    result = client.put("/api/budgets/2026-10", json={"month": "2026-10", "amount": 100}, headers=headers)
+    assert result.status_code == 200
+    assert result.json()["spent"] == 35.25
+    assert result.json()["remaining"] == 64.75
+    assert result.json()["percentage"] == 35.3
+
+    listed = client.get("/api/budgets", headers=headers)
+    assert len(listed.json()) == 1
+
+    other = client.post("/api/auth/register", json={
+        "username": "otherbudget", "email": "otherbudget@example.com", "password": "password123"
+    })
+    other_headers = {"Authorization": f"Bearer {other.json()['access_token']}"}
+    assert client.get("/api/budgets", headers=other_headers).json() == []
+    assert client.delete("/api/budgets/2026-10", headers=other_headers).status_code == 404
+    over_budget = client.put("/api/budgets/2026-10", json={"month": "2026-10", "amount": 30}, headers=headers)
+    assert over_budget.json()["remaining"] == -5.25
+    assert over_budget.json()["percentage"] == 117.5
+    assert client.delete("/api/budgets/2026-10", headers=headers).status_code == 204
+
+def test_expense_filters_sorting_and_validation(client):
+    registered = client.post("/api/auth/register", json={
+        "username": "filteruser", "email": "filters@example.com", "password": "password123"
+    })
+    headers = {"Authorization": f"Bearer {registered.json()['access_token']}"}
+    entries = [
+        {"title": "Market", "amount": 40, "category": "Food", "date": "2026-10-02", "notes": "Fresh fruit"},
+        {"title": "Bus pass", "amount": 15, "category": "Travel", "date": "2026-10-12", "notes": "Monthly pass"},
+        {"title": "Dinner", "amount": 60, "category": "Food", "date": "2026-09-28", "notes": "Family meal"},
+    ]
+    for entry in entries:
+        assert client.post("/api/expenses", json=entry, headers=headers).status_code == 201
+
+    food = client.get("/api/expenses", params={"category": "Food"}, headers=headers).json()
+    assert {item["title"] for item in food} == {"Market", "Dinner"}
+
+    october_search = client.get("/api/expenses", params={
+        "start_date": "2026-10-01", "end_date": "2026-10-31", "search": "pass"
+    }, headers=headers).json()
+    assert [item["title"] for item in october_search] == ["Bus pass"]
+
+    amount_sorted = client.get("/api/expenses", params={
+        "sort_by": "amount", "sort_order": "asc"
+    }, headers=headers).json()
+    assert [item["amount"] for item in amount_sorted] == [15, 40, 60]
+
+    invalid_amount = client.post("/api/expenses", json={
+        "title": "Invalid", "amount": 0, "category": "Food", "date": "2026-10-12"
+    }, headers=headers)
+    invalid_sort = client.get("/api/expenses", params={"sort_by": "owner"}, headers=headers)
+    assert invalid_amount.status_code == 422
+    assert invalid_sort.status_code == 422

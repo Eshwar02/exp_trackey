@@ -5,7 +5,7 @@ import AnalyticsCharts from './AnalyticsCharts';
 import ExpenseFilter from './ExpenseFilter';
 import ExpenseTable from './ExpenseTable';
 import ExpenseModal from './ExpenseModal';
-import { expenseAPI, analyticsAPI } from '../api';
+import { expenseAPI, analyticsAPI, budgetAPI } from '../api';
 import { useScrollReveal } from '../hooks/useScrollReveal';
 import { CheckCircle2, Sparkles } from 'lucide-react';
 
@@ -27,6 +27,12 @@ export default function Dashboard() {
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [editingExpense, setEditingExpense] = useState(null);
   const [toastMessage, setToastMessage] = useState('');
+  const [budgets, setBudgets] = useState([]);
+  const [budgetAmount, setBudgetAmount] = useState('');
+  const [budgetSaving, setBudgetSaving] = useState(false);
+  const now = new Date();
+  const currentMonth = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
+  const currentBudget = budgets.find((budget) => budget.month === currentMonth);
 
   // iOS scroll reveal hook
   useScrollReveal([expenses, analytics, loadingExpenses, loadingAnalytics]);
@@ -82,6 +88,35 @@ export default function Dashboard() {
     fetchAnalytics();
   }, [fetchAnalytics]);
 
+  const fetchBudgets = useCallback(async () => {
+    try {
+      const res = await budgetAPI.list();
+      setBudgets(res.data);
+      const thisMonth = res.data.find((budget) => budget.month === currentMonth);
+      setBudgetAmount(thisMonth ? String(thisMonth.amount) : '');
+    } catch (err) {
+      console.error('Failed to load budgets', err);
+    }
+  }, [currentMonth]);
+
+  useEffect(() => { fetchBudgets(); }, [fetchBudgets]);
+
+  const saveBudget = async (event) => {
+    event.preventDefault();
+    const amount = Number(budgetAmount);
+    if (!Number.isFinite(amount) || amount <= 0) return;
+    setBudgetSaving(true);
+    try {
+      await budgetAPI.set(currentMonth, amount);
+      await fetchBudgets();
+      showToast('Monthly budget saved');
+    } catch (err) {
+      alert(err.response?.data?.detail || 'Failed to save budget');
+    } finally {
+      setBudgetSaving(false);
+    }
+  };
+
   const handleOpenAdd = () => {
     setEditingExpense(null);
     setIsModalOpen(true);
@@ -102,6 +137,7 @@ export default function Dashboard() {
     }
     fetchExpenses();
     fetchAnalytics();
+    fetchBudgets();
   };
 
   const handleDeleteExpense = async (id) => {
@@ -110,6 +146,7 @@ export default function Dashboard() {
       showToast('Expense deleted');
       fetchExpenses();
       fetchAnalytics();
+      fetchBudgets();
     } catch (err) {
       alert('Failed to delete expense: ' + (err.response?.data?.detail || err.message));
     }
@@ -160,6 +197,37 @@ export default function Dashboard() {
 
         {/* Metric summary cards */}
         <MetricCards analytics={analytics} loading={loadingAnalytics} />
+
+      <section className="ios-glass-card p-5 sm:p-6 mb-6 reveal-on-scroll" aria-labelledby="budget-heading">
+        <div className="flex flex-col lg:flex-row lg:items-center gap-5 justify-between">
+          <div className="min-w-0 flex-1">
+            <div className="flex items-center justify-between gap-3 mb-2">
+              <div>
+                <h2 id="budget-heading" className="font-extrabold text-slate-800">Monthly budget</h2>
+                <p className="text-xs text-slate-500">{new Date(`${currentMonth}-01T12:00:00`).toLocaleDateString(undefined, { month: 'long', year: 'numeric' })}</p>
+              </div>
+              {currentBudget && <span className="text-xs font-bold text-slate-600">${currentBudget.spent.toFixed(2)} of ${currentBudget.amount.toFixed(2)}</span>}
+            </div>
+            {currentBudget ? <>
+              <div className="h-3 rounded-full bg-slate-200/80 overflow-hidden" role="progressbar" aria-label="Monthly budget spent" aria-valuenow={Math.min(currentBudget.percentage, 100)} aria-valuemin="0" aria-valuemax="100">
+                <div className={`h-full rounded-full transition-all ${currentBudget.percentage >= 100 ? 'bg-rose-500' : currentBudget.percentage >= 80 ? 'bg-amber-500' : 'bg-emerald-500'}`} style={{ width: `${Math.min(currentBudget.percentage, 100)}%` }} />
+              </div>
+              <p className={`mt-2 text-xs font-semibold ${currentBudget.remaining < 0 ? 'text-rose-600' : 'text-slate-500'}`}>
+                {currentBudget.remaining >= 0 ? `$${currentBudget.remaining.toFixed(2)} remaining (${currentBudget.percentage}% used)` : `$${Math.abs(currentBudget.remaining).toFixed(2)} over budget (${currentBudget.percentage}% used)`}
+              </p>
+            </> : <p className="text-sm text-slate-500">Set a limit to compare this month’s spending against your plan.</p>}
+          </div>
+          <form onSubmit={saveBudget} className="flex items-end gap-2">
+            <label className="text-xs font-semibold text-slate-600">Budget amount
+              <div className="mt-1 flex items-center ios-glass-input rounded-xl px-3">
+                <span className="text-slate-400">$</span>
+                <input type="number" min="0.01" step="0.01" required value={budgetAmount} onChange={(e) => setBudgetAmount(e.target.value)} className="w-32 bg-transparent border-0 px-2 py-2 text-sm outline-none" placeholder="0.00" />
+              </div>
+            </label>
+            <button type="submit" disabled={budgetSaving || !budgetAmount} className="ios-btn-primary px-4 py-2.5 rounded-xl text-xs font-bold disabled:opacity-50">{budgetSaving ? 'Saving…' : currentBudget ? 'Update' : 'Set budget'}</button>
+          </form>
+        </div>
+      </section>
 
         {/* Charts: Monthly Trend + Category Doughnut */}
         <AnalyticsCharts analytics={analytics} loading={loadingAnalytics} />

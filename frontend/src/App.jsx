@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { useAuth } from './context/AuthContext';
 import Login from './components/Login';
 import Register from './components/Register';
@@ -7,6 +7,12 @@ import Dashboard from './components/Dashboard';
 export default function App() {
   const { isAuthenticated, loading } = useAuth();
   const [authView, setAuthView] = useState('login'); // 'login' | 'register'
+  const wasAuthenticated = useRef(isAuthenticated);
+
+  useEffect(() => {
+    if (wasAuthenticated.current && !isAuthenticated) setAuthView('login');
+    wasAuthenticated.current = isAuthenticated;
+  }, [isAuthenticated]);
 
   if (loading) {
     return (

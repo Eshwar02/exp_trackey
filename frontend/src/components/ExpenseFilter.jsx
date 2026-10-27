@@ -13,6 +13,13 @@ export const CATEGORIES = [
   'Other',
 ];
 
+const formatLocalDate = (date) => {
+  const year = date.getFullYear();
+  const month = String(date.getMonth() + 1).padStart(2, '0');
+  const day = String(date.getDate()).padStart(2, '0');
+  return `${year}-${month}-${day}`;
+};
+
 export default function ExpenseFilter({ filters, setFilters, onReset }) {
   const handleChange = (field, value) => {
     setFilters((prev) => ({ ...prev, [field]: value }));
@@ -23,13 +30,13 @@ export default function ExpenseFilter({ filters, setFilters, onReset }) {
     if (preset === 'all') {
       setFilters((prev) => ({ ...prev, start_date: '', end_date: '' }));
     } else if (preset === 'this_month') {
-      const start = new Date(today.getFullYear(), today.getMonth(), 1).toISOString().slice(0, 10);
-      const end = new Date(today.getFullYear(), today.getMonth() + 1, 0).toISOString().slice(0, 10);
+      const start = formatLocalDate(new Date(today.getFullYear(), today.getMonth(), 1));
+      const end = formatLocalDate(new Date(today.getFullYear(), today.getMonth() + 1, 0));
       setFilters((prev) => ({ ...prev, start_date: start, end_date: end }));
     } else if (preset === 'last_30') {
-      const past = new Date();
+      const past = new Date(today);
       past.setDate(past.getDate() - 30);
-      setFilters((prev) => ({ ...prev, start_date: past.toISOString().slice(0, 10), end_date: today.toISOString().slice(0, 10) }));
+      setFilters((prev) => ({ ...prev, start_date: formatLocalDate(past), end_date: formatLocalDate(today) }));
     }
   };
 

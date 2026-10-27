@@ -1,10 +1,13 @@
+from datetime import datetime, timezone
+import jwt
 from fastapi import APIRouter, Depends, HTTPException, status
 from sqlalchemy.orm import Session
 
 from ..database import get_db
-from ..models import User
+from ..models import User, RevokedToken
 from ..schemas import UserCreate, UserLogin, UserOut, Token
-from ..auth import verify_password, get_password_hash, create_access_token, get_current_user
+from ..auth import verify_password, get_password_hash, create_access_token, get_current_user, oauth2_scheme
+from ..config import settings
 
 router = APIRouter(prefix="/api/auth", tags=["Authentication"])
 
@@ -60,3 +63,11 @@ def login(credentials: UserLogin, db: Session = Depends(get_db)):
 @router.get("/me", response_model=UserOut)
 def get_profile(current_user: User = Depends(get_current_user)):
     return current_user
+
+@router.post("/logout", status_code=status.HTTP_204_NO_CONTENT)
+def logout(token: str = Depends(oauth2_scheme), current_user: User = Depends(get_current_user),
+           db: Session = Depends(get_db)):
+    payload = jwt.decode(token, settings.SECRET_KEY, algorithms=[settings.ALGORITHM])
+    expires_at = datetime.fromtimestamp(payload["exp"], tz=timezone.utc)
+    db.add(RevokedToken(jti=payload["jti"], expires_at=expires_at))
+    db.commit()

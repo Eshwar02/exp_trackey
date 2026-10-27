@@ -8,6 +8,8 @@ backend/venv/
 *.db
 *.sqlite3
 .env
+.pytest_cache/
+*.pyc
 
 # Node / Frontend
 frontend/node_modules/

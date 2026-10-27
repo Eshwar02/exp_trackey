@@ -1,5 +1,6 @@
 from collections import defaultdict
 from datetime import date
+from decimal import Decimal, ROUND_HALF_UP
 from typing import Optional
 from fastapi import APIRouter, Depends, Query
 from sqlalchemy.orm import Session
@@ -27,29 +28,29 @@ def get_analytics(
 
     expenses = query.order_by(Expense.date.asc()).all()
 
-    total_spent = sum(e.amount for e in expenses)
+    total_spent = sum((Decimal(e.amount) for e in expenses), Decimal("0"))
     total_count = len(expenses)
 
     # Category breakdown
-    category_totals = defaultdict(float)
+    category_totals = defaultdict(lambda: Decimal("0"))
     category_counts = defaultdict(int)
     for e in expenses:
-        category_totals[e.category] += e.amount
+        category_totals[e.category] += Decimal(e.amount)
         category_counts[e.category] += 1
 
     categories_list = []
     top_cat = None
-    max_cat_amount = -1.0
+    max_cat_amount = Decimal("-1")
 
     for cat, cat_sum in category_totals.items():
         if cat_sum > max_cat_amount:
             max_cat_amount = cat_sum
             top_cat = cat
-        pct = (cat_sum / total_spent * 100) if total_spent > 0 else 0
+        pct = (cat_sum / total_spent * 100) if total_spent > 0 else Decimal("0")
         categories_list.append(CategorySummary(
             category=cat,
-            total=round(cat_sum, 2),
-            percentage=round(pct, 1),
+            total=float(cat_sum.quantize(Decimal("0.01"), rounding=ROUND_HALF_UP)),
+            percentage=float(pct.quantize(Decimal("0.1"), rounding=ROUND_HALF_UP)),
             count=category_counts[cat]
         ))
 
@@ -57,23 +58,33 @@ def get_analytics(
     categories_list.sort(key=lambda x: x.total, reverse=True)
 
     # Monthly Trend
-    monthly_totals = defaultdict(float)
+    monthly_totals = defaultdict(lambda: Decimal("0"))
     for e in expenses:
         month_key = e.date.strftime("%Y-%m")
-        monthly_totals[month_key] += e.amount
+        monthly_totals[month_key] += Decimal(e.amount)
 
-    # Sorted by month key
-    monthly_trend = [
-        MonthlySummary(month=k, total=round(v, 2))
-        for k, v in sorted(monthly_totals.items())
-    ]
+    # Include zero-spend months between the first and last expense so the
+    # trend chart represents a continuous timeline.
+    monthly_trend = []
+    if monthly_totals:
+        first_year, first_month = map(int, min(monthly_totals).split("-"))
+        last_year, last_month = map(int, max(monthly_totals).split("-"))
+        year, month = first_year, first_month
+        while (year, month) <= (last_year, last_month):
+            key = f"{year:04d}-{month:02d}"
+            total = monthly_totals.get(key, Decimal("0")).quantize(Decimal("0.01"), rounding=ROUND_HALF_UP)
+            monthly_trend.append(MonthlySummary(month=key, total=float(total)))
+            year, month = (year + 1, 1) if month == 12 else (year, month + 1)
 
     # Calculate average per active day
     unique_dates = {e.date for e in expenses}
-    avg_per_day = round(total_spent / len(unique_dates), 2) if unique_dates else 0.0
+    avg_per_day = (
+        float((total_spent / len(unique_dates)).quantize(Decimal("0.01"), rounding=ROUND_HALF_UP))
+        if unique_dates else 0.0
+    )
 
     return AnalyticsResponse(
-        total_spent=round(total_spent, 2),
+        total_spent=float(total_spent.quantize(Decimal("0.01"), rounding=ROUND_HALF_UP)),
         total_count=total_count,
         avg_per_day=avg_per_day,
         top_category=top_cat,

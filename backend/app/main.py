@@ -3,10 +3,12 @@ from fastapi.middleware.cors import CORSMiddleware
 
 from .config import settings
 from .database import engine, Base
-from .routers import auth, expenses, analytics
+from .routers import auth, expenses, analytics, budgets
 
-# Create database tables
-Base.metadata.create_all(bind=engine)
+# Keep local development convenient. Production schema changes are deployed
+# through reviewed Supabase migrations rather than implicit startup DDL.
+if settings.ENVIRONMENT.lower() != "production":
+    Base.metadata.create_all(bind=engine)
 
 app = FastAPI(
     title="Personal Expense Tracker API",
@@ -28,6 +30,7 @@ app.add_middleware(
 app.include_router(auth.router)
 app.include_router(expenses.router)
 app.include_router(analytics.router)
+app.include_router(budgets.router)
 
 @app.get("/api/health", tags=["Health"])
 def health_check():
