@@ -1,5 +1,5 @@
 -- Unique personal IDs let members find one another without exposing email addresses.
-ALTER TABLE public.users ADD COLUMN trip_user_id VARCHAR(28);
+ALTER TABLE public.users ADD COLUMN trip_user_id TEXT;
 
 DO $$
 DECLARE
@@ -31,8 +31,8 @@ BEGIN
           AND conrelid = 'public.users'::regclass
     ) THEN
         ALTER TABLE public.users ADD CONSTRAINT users_trip_user_id_format_check CHECK (
-            length(trip_user_id) BETWEEN 10 AND 28
-            AND trip_user_id ~ '^[a-z][a-z0-9]{9,27}$'
+            length(trip_user_id) >= 10
+            AND trip_user_id ~ '^[a-z][a-z0-9]{9,}$'
             AND length(trip_user_id) - length(regexp_replace(trip_user_id, '[0-9]', '', 'g')) BETWEEN 1 AND 3
         );
     END IF;

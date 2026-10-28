@@ -19,15 +19,15 @@ class UserLogin(BaseModel):
 
 
 class TripUserIdUpdate(BaseModel):
-    trip_user_id: str = Field(..., min_length=10, max_length=28)
+    trip_user_id: str = Field(..., min_length=10)
 
     @field_validator("trip_user_id")
     @classmethod
     def normalize_trip_user_id(cls, value: str) -> str:
         value = value.strip().lower()
         digits = sum(character.isdigit() for character in value)
-        if not re.fullmatch(r"[a-z][a-z0-9]{9,27}", value) or not 1 <= digits <= 3:
-            raise ValueError("ID needs 10–28 letters/numbers, starts with a letter, and has 1–3 numbers")
+        if not re.fullmatch(r"[a-z][a-z0-9]{9,}", value) or not 1 <= digits <= 3:
+            raise ValueError("ID needs at least 10 letters/numbers, starts with a letter, and has 1–3 numbers")
         return value
 
 class UserOut(UserBase):
@@ -87,7 +87,7 @@ class TripCreate(BaseModel):
 
 
 class TripMemberAdd(BaseModel):
-    trip_user_id: str = Field(..., min_length=10, max_length=28)
+    trip_user_id: str = Field(..., min_length=10)
 
 
 class TripMemberOut(BaseModel):

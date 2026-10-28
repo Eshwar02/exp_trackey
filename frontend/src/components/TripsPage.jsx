@@ -146,9 +146,9 @@ export default function TripsPage({ onDataChanged }) {
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div><p className="text-xs uppercase tracking-wider font-bold text-slate-500">Your member ID</p><p className="mt-1 font-mono font-extrabold text-slate-800">{user?.trip_user_id || 'Not assigned'}</p><p className="text-xs text-slate-500 mt-1">Share ID with trip members so they can add you.</p></div>
         {!editProfile ? <button onClick={() => setEditProfile(true)} className="btn-secondary px-4 py-2 rounded-xl text-xs font-bold">Edit ID</button> : <form onSubmit={saveProfileId} className="flex flex-wrap gap-2">
-          <input required minLength={10} maxLength={28} pattern="(?=(?:[^0-9]*[0-9]){1,3}[^0-9]*$)[A-Za-z][A-Za-z0-9]{9,27}" value={profileId} onChange={(e) => setProfileId(e.target.value)} aria-label="Member ID" className="glass-input px-3 py-2 rounded-xl text-sm font-mono"/>
+          <input required minLength={10} pattern="(?=(?:[^0-9]*[0-9]){1,3}[^0-9]*$)[A-Za-z][A-Za-z0-9]{9,}" value={profileId} onChange={(e) => setProfileId(e.target.value)} aria-label="Member ID" className="glass-input px-3 py-2 rounded-xl text-sm font-mono"/>
           <button disabled={saving} className="btn-primary px-3 py-2 rounded-xl text-xs font-bold">Save</button><button type="button" onClick={() => { setEditProfile(false); setProfileId(user?.trip_user_id || ''); }} className="btn-secondary px-3 py-2 rounded-xl text-xs font-bold">Cancel</button>
-          <span className="basis-full text-[11px] text-slate-500">10–28 characters, 1–3 numbers.</span>
+          <span className="basis-full text-[11px] text-slate-500">At least 10 characters, 1–3 numbers.</span>
         </form>}
       </div>
     </section>
@@ -181,7 +181,7 @@ export default function TripsPage({ onDataChanged }) {
         <div className="border-t border-slate-200/70 pt-4"><div className="flex items-center gap-2 mb-3"><Users className="w-4 h-4 text-slate-500"/><h3 className="text-sm font-extrabold">Members</h3></div><div className="flex flex-wrap gap-2">{detail.members?.map((member) => <span key={member.user_id} className="rounded-full bg-slate-100 px-3 py-1.5 text-xs font-semibold text-slate-700">{member.given_name}{member.user_id === detail.owner_user_id ? ' · owner' : ''}</span>)}</div></div>
 
         <form onSubmit={searchMember} className="border-t border-slate-200/70 pt-4 space-y-2">
-          <label htmlFor="trip-member-id" className="block text-xs font-bold text-slate-600">Add person by member ID</label><div className="flex gap-2"><input id="trip-member-id" required minLength={10} maxLength={28} value={memberId} onChange={(e) => { setMemberId(e.target.value); setMemberPreview(null); }} placeholder="Enter their Trackey ID" className="glass-input min-w-0 flex-1 px-3 py-2.5 rounded-xl text-sm font-mono"/><button disabled={saving} className="btn-secondary inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-bold"><Search className="w-3.5 h-3.5"/>Find</button></div>
+          <label htmlFor="trip-member-id" className="block text-xs font-bold text-slate-600">Add person by member ID</label><div className="flex gap-2"><input id="trip-member-id" required minLength={10} value={memberId} onChange={(e) => { setMemberId(e.target.value); setMemberPreview(null); }} placeholder="Enter their Trackey ID" className="glass-input min-w-0 flex-1 px-3 py-2.5 rounded-xl text-sm font-mono"/><button disabled={saving} className="btn-secondary inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-bold"><Search className="w-3.5 h-3.5"/>Find</button></div>
           {memberPreview && <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl bg-emerald-50 border border-emerald-100 px-3 py-2.5"><p className="text-sm font-semibold text-slate-700">{memberPreview.given_name} <span className="font-mono text-xs text-slate-500">· {memberPreview.trip_user_id}</span></p><button type="button" disabled={saving} onClick={addMember} className="btn-primary px-3 py-2 rounded-lg text-xs font-bold">Add to trip</button></div>}
         </form>
       </section>
