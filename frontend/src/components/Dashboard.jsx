@@ -182,8 +182,8 @@ export default function Dashboard({ isDark, onToggleTheme }) {
   };
 
   return (
-    <div className="min-h-screen bg-slate-50 text-slate-900 flex">
-      <aside className="hidden lg:flex w-64 shrink-0 flex-col border-r border-slate-200/80 bg-white px-4 py-6">
+    <div className="h-screen overflow-hidden bg-slate-50 text-slate-900 flex">
+      <aside className="hidden lg:flex sticky top-0 h-screen w-64 shrink-0 flex-col border-r border-slate-200/80 bg-white px-4 py-6">
         <div className="flex items-center gap-3 px-3 pb-10"><div className="grid h-9 w-9 place-items-center rounded-xl bg-emerald-600 text-white"><Wallet className="h-5 w-5"/></div><span className="text-lg font-bold tracking-tight">Trackey</span></div>
         <p className="px-3 pb-3 text-[10px] font-semibold uppercase tracking-[0.18em] text-slate-400">Workspace</p>
         <nav aria-label="Finance sections" className="flex flex-col gap-1">
@@ -191,7 +191,7 @@ export default function Dashboard({ isDark, onToggleTheme }) {
         </nav>
         <div className="mt-auto border-t border-slate-100 pt-4"><div className="flex items-center gap-3 rounded-xl px-2 py-2"><span className="grid h-9 w-9 place-items-center rounded-full bg-emerald-100 text-sm font-semibold text-emerald-800">{displayName.charAt(0).toUpperCase()}</span><span className="min-w-0 flex-1"><span className="block truncate text-sm font-semibold">{displayName}</span><span className="block truncate text-xs text-slate-500" title={user?.trip_user_id}>ID · {user?.trip_user_id || 'Personal account'}</span></span><button type="button" onClick={logout} aria-label="Log out" className="rounded-lg p-2 text-slate-400 hover:bg-slate-100 hover:text-slate-700"><LogOut className="h-4 w-4"/></button></div></div>
       </aside>
-      <div className="min-w-0 flex-1 flex flex-col">
+      <div className="h-screen min-w-0 flex-1 flex flex-col overflow-y-auto overscroll-contain">
       <Navbar onOpenAddModal={handleOpenAdd} onExportSuccess={() => showToast('Export downloaded successfully')} isDark={isDark} onToggleTheme={onToggleTheme} />
 
       <main className="flex-1 w-full max-w-[1500px] mx-auto px-5 sm:px-8 lg:px-10 py-8 lg:py-10">
