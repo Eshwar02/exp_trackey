@@ -125,6 +125,7 @@ def test_ai_analytics_uses_all_finance_sections_and_isolates_users(client, monke
         assert expected in system_context
     assert "Secret other purchase" not in system_context
     assert "aiother@example.com" not in system_context
+    assert "specific, low-friction ideas" in system_context
     import json
     snapshot = json.loads(system_context.split("USER FINANCIAL SNAPSHOT (JSON):\n", 1)[1])
     assert snapshot["personal_all_time_totals"] == {"income": 2000.0, "expense": 42.5}

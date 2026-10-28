@@ -2,12 +2,14 @@ import React, { useEffect, useRef, useState } from 'react';
 import { BrainCircuit, RotateCcw, Send, Sparkles } from 'lucide-react';
 import { analyticsAPI } from '../api';
 import MoneySackLoader from './MoneySackLoader';
+import MarkdownMessage from './MarkdownMessage';
 
 const SUGGESTIONS = [
   'Where did most of my money go this year?',
   'How are my budgets doing?',
   'What bills are coming up next?',
   'Summarize my trip spending.',
+  'Suggest practical ways I could save money.',
 ];
 
 export default function FinancialAssistant() {
@@ -57,7 +59,7 @@ export default function FinancialAssistant() {
           <div className="flex flex-wrap gap-2">{SUGGESTIONS.map((suggestion) => <button key={suggestion} type="button" disabled={loading} onClick={(event) => sendMessage(event, suggestion)} className="rounded-full border border-slate-200 px-3 py-2 text-left text-xs text-slate-600 transition-colors hover:border-emerald-300 hover:bg-emerald-50 hover:text-emerald-800 disabled:opacity-50">{suggestion}</button>)}</div>
         </div>}
         {messages.map((message, index) => <div key={`${index}-${message.role}`} className={`flex ${message.role === 'user' ? 'justify-end' : 'justify-start'}`}>
-          <div className={`max-w-[90%] rounded-2xl px-4 py-3 text-sm leading-relaxed whitespace-pre-wrap ${message.role === 'user' ? 'bg-emerald-600 text-white' : 'bg-slate-100 text-slate-800'}`}>{message.content}</div>
+          <div className={`max-w-[95%] rounded-2xl px-4 py-3 text-sm leading-relaxed ${message.role === 'user' ? 'bg-emerald-600 text-white whitespace-pre-wrap' : 'bg-slate-100 text-slate-800'}`}>{message.role === 'assistant' ? <MarkdownMessage content={message.content}/> : message.content}</div>
         </div>)}
         {loading && <div className="flex justify-start"><div className="rounded-2xl bg-slate-100 px-3"><MoneySackLoader variant="inline" label="Thinking" detail="" /></div></div>}
         {error && <p role="alert" className="rounded-xl bg-rose-50 px-3 py-2 text-xs font-medium text-rose-700">{error}</p>}

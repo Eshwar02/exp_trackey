@@ -7,7 +7,7 @@ import ExpenseTable from './ExpenseTable';
 import ExpenseModal from './ExpenseModal';
 import { expenseAPI, analyticsAPI, budgetAPI } from '../api';
 import { useScrollReveal } from '../hooks/useScrollReveal';
-import { BarChart3, CalendarClock, CheckCircle2, MapPin, ReceiptText, Target, TrendingUp, Wallet, LayoutDashboard, LogOut } from 'lucide-react';
+import { BarChart3, BrainCircuit, CalendarClock, CheckCircle2, MapPin, ReceiptText, Target, TrendingUp, Wallet, LayoutDashboard, LogOut } from 'lucide-react';
 import { formatCurrency } from '../utils/currency';
 import { useAuth } from '../context/AuthContext';
 import { Sparkles } from 'lucide-react';
@@ -54,6 +54,7 @@ export default function Dashboard({ isDark, onToggleTheme }) {
     { id: 'transactions', label: 'Transactions', icon: ReceiptText },
     { id: 'subscriptions', label: 'Subscriptions', icon: CalendarClock },
     { id: 'analytics', label: 'Analytics', icon: BarChart3 },
+    { id: 'ai-analysis', label: 'AI chat analysis', icon: BrainCircuit },
     { id: 'budgets', label: 'Budgets', icon: Wallet },
     { id: 'goals', label: 'Goals', icon: Target },
     { id: 'investments', label: 'Investments', icon: TrendingUp },
@@ -212,7 +213,7 @@ export default function Dashboard({ isDark, onToggleTheme }) {
               <h1 className="text-2xl sm:text-3xl font-bold text-slate-900 tracking-tight leading-tight flex items-center gap-2">
                 {activePage === 'overview' ? <>{greeting}, <span className="capitalize">{displayName}</span><Sparkles className="w-5 h-5 text-amber-500 shrink-0" aria-hidden="true" /></> : pages.find((page) => page.id === activePage)?.label}
               </h1>
-              <p className="text-sm text-slate-500 mt-2 leading-relaxed">{activePage === 'overview' ? 'A clear view of your money, all in one place.' : activePage === 'transactions' ? 'Track your income and spending in one place.' : activePage === 'subscriptions' ? 'Keep recurring bills visible and record each payment.' : activePage === 'goals' ? 'Set savings targets and track your progress.' : activePage === 'investments' ? 'Track invested amounts and update current values.' : activePage === 'trips' ? 'Plan trips and share trip costs by Trackey ID.' : activePage === 'budgets' ? 'Set a monthly spending limit and see remaining balance.' : 'Understand spending trends and category breakdowns.'}</p>
+              <p className="text-sm text-slate-500 mt-2 leading-relaxed">{activePage === 'overview' ? 'A clear view of your money, all in one place.' : activePage === 'transactions' ? 'Track your income and spending in one place.' : activePage === 'subscriptions' ? 'Keep recurring bills visible and record each payment.' : activePage === 'goals' ? 'Set savings targets and track your progress.' : activePage === 'investments' ? 'Track invested amounts and update current values.' : activePage === 'trips' ? 'Plan trips and share trip costs by Trackey ID.' : activePage === 'budgets' ? 'Set a monthly spending limit and see remaining balance.' : activePage === 'ai-analysis' ? 'Ask questions and get saving ideas based on your own records.' : 'Understand spending trends and category breakdowns.'}</p>
             </div>
 
             {activePage === 'overview' && <><MetricCards analytics={analytics} loading={loadingAnalytics} period={analyticsPeriod} /><AnalyticsCharts analytics={analytics} loading={loadingAnalytics} isDark={isDark} period={analyticsPeriod} onPeriodChange={setAnalyticsPeriod} /><ExpenseFilter filters={filters} setFilters={setFilters} onReset={handleResetFilters} /><ExpenseTable expenses={expenses} loading={loadingExpenses} onEdit={handleOpenEdit} onDelete={handleDeleteExpense} /></>}
@@ -222,7 +223,8 @@ export default function Dashboard({ isDark, onToggleTheme }) {
               <ExpenseTable expenses={expenses} loading={loadingExpenses} onEdit={handleOpenEdit} onDelete={handleDeleteExpense} />
             </>}
 
-            {activePage === 'analytics' && <><MetricCards analytics={analytics} loading={loadingAnalytics} period={analyticsPeriod} /><AnalyticsCharts analytics={analytics} loading={loadingAnalytics} isDark={isDark} period={analyticsPeriod} onPeriodChange={setAnalyticsPeriod} /><FinancialAssistant /></>}
+            {activePage === 'analytics' && <><MetricCards analytics={analytics} loading={loadingAnalytics} period={analyticsPeriod} /><AnalyticsCharts analytics={analytics} loading={loadingAnalytics} isDark={isDark} period={analyticsPeriod} onPeriodChange={setAnalyticsPeriod} /></>}
+            {activePage === 'ai-analysis' && <FinancialAssistant />}
 
             {activePage === 'subscriptions' && <SubscriptionsPage onDataChanged={() => { fetchExpenses(); fetchAnalytics(); fetchBudgets(); }} />}
             {activePage === 'goals' && <GoalsPage />}
