@@ -10,6 +10,7 @@ export const CATEGORIES = [
   'Shopping',
   'Education',
   'Personal Care',
+  'Subscriptions',
   'Other',
 ];
 
@@ -41,7 +42,7 @@ export default function ExpenseFilter({ filters, setFilters, onReset }) {
   };
 
   const hasActiveFilters = Boolean(
-    filters.search || filters.category || filters.start_date || filters.end_date || filters.sort_by !== 'date' || filters.sort_order !== 'desc'
+    filters.search || filters.category || filters.type || filters.start_date || filters.end_date || filters.sort_by !== 'date' || filters.sort_order !== 'desc'
   );
 
   return (
@@ -58,6 +59,14 @@ export default function ExpenseFilter({ filters, setFilters, onReset }) {
             onChange={(e) => handleChange('search', e.target.value)}
             className="glass-input w-full pl-10 pr-4 py-2.5 rounded-2xl text-sm placeholder:text-slate-400 text-slate-800"
           />
+        </div>
+
+        <div className="w-full md:w-40">
+          <select value={filters.type || ''} onChange={(e) => handleChange('type', e.target.value)} aria-label="Filter transaction type" className="glass-input w-full px-3.5 py-2.5 rounded-2xl text-sm text-slate-700 cursor-pointer">
+            <option value="">All types</option>
+            <option value="expense">Expenses</option>
+            <option value="income">Income</option>
+          </select>
         </div>
 
         {/* Category Dropdown */}

@@ -4,7 +4,7 @@ from datetime import date
 from typing import Optional, List
 from fastapi import APIRouter, Depends, HTTPException, Query, status
 from fastapi.responses import Response
-from sqlalchemy.orm import Session
+from sqlalchemy.orm import Session, joinedload
 from sqlalchemy import desc, asc
 
 from ..database import get_db
@@ -16,6 +16,7 @@ router = APIRouter(prefix="/api/expenses", tags=["Expenses"])
 
 @router.get("", response_model=List[ExpenseOut])
 def list_expenses(
+    transaction_type: Optional[str] = Query(None, alias="type", pattern="^(expense|income)$"),
     category: Optional[str] = None,
     start_date: Optional[date] = None,
     end_date: Optional[date] = None,
@@ -25,7 +26,10 @@ def list_expenses(
     current_user: User = Depends(get_current_user),
     db: Session = Depends(get_db)
 ):
-    query = db.query(Expense).filter(Expense.user_id == current_user.id)
+    query = db.query(Expense).options(joinedload(Expense.trip)).filter(Expense.user_id == current_user.id)
+
+    if transaction_type:
+        query = query.filter(Expense.type == transaction_type)
 
     if category and category.strip():
         query = query.filter(Expense.category == category.strip())
@@ -57,6 +61,8 @@ def create_expense(
 ):
     expense = Expense(
         user_id=current_user.id,
+        type=expense_in.type,
+        created_by_user_id=current_user.id,
         title=expense_in.title.strip(),
         amount=round(expense_in.amount, 2),
         category=expense_in.category.strip(),
@@ -73,21 +79,24 @@ def export_csv(
     current_user: User = Depends(get_current_user),
     db: Session = Depends(get_db)
 ):
-    expenses = db.query(Expense).filter(
+    expenses = db.query(Expense).options(joinedload(Expense.trip)).filter(
         Expense.user_id == current_user.id
     ).order_by(desc(Expense.date)).all()
 
     output = io.StringIO()
     writer = csv.writer(output)
-    writer.writerow(["ID", "Date", "Title", "Category", "Amount (INR)", "Notes"])
+    writer.writerow(["ID", "Date", "Type", "Title", "Category", "Amount (INR)", "Trip", "Location", "Notes"])
 
     for exp in expenses:
         writer.writerow([
             exp.id,
             exp.date.strftime("%Y-%m-%d"),
+            exp.type,
             exp.title,
             exp.category,
             f"{exp.amount:.2f}",
+            exp.trip_name or "",
+            exp.location or "",
             exp.notes or ""
         ])
 

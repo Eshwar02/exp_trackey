@@ -1,9 +1,11 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { X, Check } from 'lucide-react';
 import { CATEGORIES } from './ExpenseFilter';
+const INCOME_CATEGORIES = ['Salary', 'Freelance', 'Investment', 'Gift', 'Other income'];
 
 export default function ExpenseModal({ isOpen, onClose, onSubmit, initialData, animationOrigin }) {
   const [formData, setFormData] = useState({
+    type: 'expense',
     title: '',
     amount: '',
     category: CATEGORIES[0],
@@ -33,6 +35,7 @@ export default function ExpenseModal({ isOpen, onClose, onSubmit, initialData, a
   useEffect(() => {
     if (initialData) {
       setFormData({
+        type: initialData.type || 'expense',
         title: initialData.title || '',
         amount: initialData.amount || '',
         category: initialData.category || CATEGORIES[0],
@@ -41,6 +44,7 @@ export default function ExpenseModal({ isOpen, onClose, onSubmit, initialData, a
       });
     } else {
       setFormData({
+        type: 'expense',
         title: '',
         amount: '',
         category: CATEGORIES[0],
@@ -79,7 +83,7 @@ export default function ExpenseModal({ isOpen, onClose, onSubmit, initialData, a
       });
       closeWithAnimation();
     } catch (err) {
-      setError(err.response?.data?.detail || 'Failed to save expense');
+      setError(err.response?.data?.detail || 'Failed to save transaction');
     } finally {
       setLoading(false);
     }
@@ -98,7 +102,7 @@ export default function ExpenseModal({ isOpen, onClose, onSubmit, initialData, a
         <div className="px-6 py-5 border-b border-slate-200/50 flex items-center justify-between">
           <div>
             <h3 className="text-lg font-black text-slate-900 tracking-tight">
-              {initialData ? 'Edit Expense' : 'Add New Expense'}
+              {initialData ? 'Edit Transaction' : 'Add New Transaction'}
             </h3>
             <p className="text-xs text-slate-500 font-medium">Capture details with instant synch</p>
           </div>
@@ -117,6 +121,13 @@ export default function ExpenseModal({ isOpen, onClose, onSubmit, initialData, a
               {error}
             </div>
           )}
+
+          <div>
+            <label className="block text-[11px] font-bold text-slate-600 uppercase tracking-wider mb-1.5">Transaction type</label>
+            <div className="grid grid-cols-2 gap-2">
+              {['expense', 'income'].map((type) => <button key={type} type="button" onClick={() => setFormData({ ...formData, type, category: type === 'income' ? INCOME_CATEGORIES[0] : CATEGORIES[0] })} className={`rounded-xl py-2.5 text-sm font-bold capitalize border ${formData.type === type ? 'bg-emerald-600 text-white border-emerald-600' : 'bg-white/50 text-slate-600 border-slate-200'}`}>{type}</button>)}
+            </div>
+          </div>
 
           {/* Title */}
           <div>
@@ -160,7 +171,7 @@ export default function ExpenseModal({ isOpen, onClose, onSubmit, initialData, a
                 onChange={(e) => setFormData({ ...formData, category: e.target.value })}
                 className="glass-input w-full px-3.5 py-2.5 rounded-2xl text-sm text-slate-700 cursor-pointer"
               >
-                {CATEGORIES.map((cat) => (
+                {(formData.type === 'income' ? INCOME_CATEGORIES : CATEGORIES).map((cat) => (
                   <option key={cat} value={cat}>
                     {cat}
                   </option>
@@ -212,7 +223,7 @@ export default function ExpenseModal({ isOpen, onClose, onSubmit, initialData, a
               className="btn-primary inline-flex items-center gap-1.5 px-5 py-2.5 text-xs font-bold rounded-xl shadow-md disabled:opacity-50"
             >
               <Check className="w-4 h-4" />
-              <span>{loading ? 'Saving...' : initialData ? 'Update Expense' : 'Add Expense'}</span>
+              <span>{loading ? 'Saving...' : initialData ? 'Update Transaction' : 'Add Transaction'}</span>
             </button>
           </div>
         </form>

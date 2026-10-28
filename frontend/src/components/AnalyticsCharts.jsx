@@ -40,7 +40,7 @@ const CATEGORY_COLORS = [
   '#64748B', // Slate
 ];
 
-export default function AnalyticsCharts({ analytics, loading, isDark = false }) {
+export default function AnalyticsCharts({ analytics, loading, isDark = false, period = 'year', onPeriodChange }) {
   if (loading) {
     return (
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 my-8 reveal-on-scroll stagger-2">
@@ -59,12 +59,13 @@ export default function AnalyticsCharts({ analytics, loading, isDark = false }) 
   // Monthly trend data
   const monthlyLabels = analytics?.monthly_trend?.map((item) => item.month) || [];
   const monthlyValues = analytics?.monthly_trend?.map((item) => item.total) || [];
+  const monthlyIncomeValues = analytics?.monthly_trend?.map((item) => item.income || 0) || [];
 
   const lineChartData = {
     labels: monthlyLabels.length > 0 ? monthlyLabels : ['No Data'],
     datasets: [
       {
-        label: 'Monthly Spending (INR)',
+        label: 'Expenses',
         data: monthlyValues.length > 0 ? monthlyValues : [0],
         borderColor: '#10b981',
         backgroundColor: (context) => {
@@ -84,6 +85,20 @@ export default function AnalyticsCharts({ analytics, loading, isDark = false }) 
         pointRadius: 4,
         pointHoverRadius: 7,
       },
+      {
+        label: 'Income',
+        data: monthlyIncomeValues.length > 0 ? monthlyIncomeValues : [0],
+        borderColor: '#3b82f6',
+        backgroundColor: 'rgba(59, 130, 246, 0.12)',
+        borderWidth: 3,
+        fill: false,
+        tension: 0.42,
+        pointBackgroundColor: '#3b82f6',
+        pointBorderColor: isDark ? '#1e293b' : '#f1f5f9',
+        pointBorderWidth: 2,
+        pointRadius: 4,
+        pointHoverRadius: 7,
+      },
     ],
   };
 
@@ -92,7 +107,8 @@ export default function AnalyticsCharts({ analytics, loading, isDark = false }) 
     maintainAspectRatio: false,
     plugins: {
       legend: {
-        display: false,
+        display: true,
+        position: 'top',
       },
       tooltip: {
         backgroundColor: 'rgba(15, 23, 42, 0.85)',
@@ -193,10 +209,13 @@ export default function AnalyticsCharts({ analytics, loading, isDark = false }) 
               <TrendingUp className="w-5 h-5 drop-shadow-xs" />
             </div>
             <div>
-              <h4 className="text-sm font-extrabold text-slate-800 tracking-tight">Monthly Spending Trend</h4>
-              <p className="text-sm text-slate-600 mt-1">Monthly totals</p>
+              <h4 className="text-sm font-extrabold text-slate-800 tracking-tight">Income and expenses</h4>
+              <p className="text-sm text-slate-600 mt-1">{period === 'week' ? 'Daily totals · last 7 days' : period === 'month' ? 'Daily totals · this month' : 'Monthly totals · this year'}</p>
             </div>
           </div>
+          <select aria-label="Graph time range" value={period} onChange={(event) => onPeriodChange?.(event.target.value)} className="glass-input rounded-xl px-3 py-2 text-xs font-semibold text-slate-700">
+            <option value="week">Week</option><option value="month">Month</option><option value="year">Year</option>
+          </select>
         </div>
         <div className="h-64 w-full relative">
           <Line data={lineChartData} options={lineOptions} />

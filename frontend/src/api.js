@@ -39,6 +39,7 @@ export const authAPI = {
   register: (data) => api.post('/auth/register', data),
   login: (data) => api.post('/auth/login', data),
   getMe: () => api.get('/auth/me'),
+  updateTripUserId: (trip_user_id) => api.put('/auth/me/trip-user-id', { trip_user_id }),
   logout: () => api.post('/auth/logout'),
 };
 
@@ -68,8 +69,44 @@ export const analyticsAPI = {
 
 export const budgetAPI = {
   list: () => api.get('/budgets'),
-  set: (month, amount) => api.put(`/budgets/${month}`, { month, amount }),
-  delete: (month) => api.delete(`/budgets/${month}`),
+  set: (month, amount, category = 'All categories') => api.put(`/budgets/${month}`, { month, category, amount }),
+  delete: (month, category = 'All categories') => api.delete(`/budgets/${month}`, { params: { category } }),
+};
+
+export const subscriptionAPI = {
+  list: () => api.get('/subscriptions'),
+  create: (data) => api.post('/subscriptions', data),
+  update: (id, data) => api.put(`/subscriptions/${id}`, data),
+  pay: (id, due_on) => api.post(`/subscriptions/${id}/pay`, { due_on }),
+  delete: (id) => api.delete(`/subscriptions/${id}`),
+};
+
+export const goalAPI = {
+  list: () => api.get('/goals'),
+  create: (data) => api.post('/goals', data),
+  update: (id, data) => api.put(`/goals/${id}`, data),
+  contribute: (id, amount) => api.post(`/goals/${id}/contributions`, { amount }),
+  delete: (id) => api.delete(`/goals/${id}`),
+};
+
+export const investmentAPI = {
+  list: () => api.get('/investments'),
+  create: (data) => api.post('/investments', data),
+  update: (id, data) => api.put(`/investments/${id}`, data),
+  delete: (id) => api.delete(`/investments/${id}`),
+};
+
+export const tripAPI = {
+  list: () => api.get('/trips'),
+  create: (data) => api.post('/trips', data),
+  get: (id) => api.get(`/trips/${id}`),
+  searchMember: (id, trip_user_id) => api.get(`/trips/${id}/members/search`, { params: { trip_user_id } }),
+  addMember: (id, trip_user_id) => api.post(`/trips/${id}/members`, { trip_user_id }),
+  removeMember: (id, user_id) => api.delete(`/trips/${id}/members/${user_id}`),
+  listExpenses: (id) => api.get(`/trips/${id}/expenses`),
+  createExpense: (id, data) => api.post(`/trips/${id}/expenses`, data),
+  deleteExpense: (tripId, expenseId) => api.delete(`/trips/${tripId}/expenses/${expenseId}`),
+  delete: (id) => api.delete(`/trips/${id}`),
 };
 
 export default api;

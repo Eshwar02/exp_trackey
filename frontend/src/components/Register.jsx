@@ -6,6 +6,7 @@ import ThemeToggle from './ThemeToggle';
 export default function Register({ onSwitchToLogin, isDark, onToggleTheme }) {
   const { register } = useAuth();
   const [username, setUsername] = useState('');
+  const [givenName, setGivenName] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
@@ -27,7 +28,7 @@ export default function Register({ onSwitchToLogin, isDark, onToggleTheme }) {
 
     setLoading(true);
     try {
-      await register(username, email, password);
+      await register(username, givenName, email, password);
     } catch (err) {
       setError(err.response?.data?.detail || 'Failed to create account');
     } finally {
@@ -56,6 +57,13 @@ export default function Register({ onSwitchToLogin, isDark, onToggleTheme }) {
         )}
 
         <form onSubmit={handleSubmit} className="space-y-4">
+          <div>
+            <label className="block text-xs font-semibold text-slate-700 mb-2">Given name</label>
+            <div className="relative">
+              <User className="w-4 h-4 absolute left-3.5 top-3.5 text-slate-400" />
+              <input type="text" required maxLength={80} value={givenName} onChange={(e) => setGivenName(e.target.value)} placeholder="Your first name" className="glass-input w-full pl-10 pr-4 py-2.5 rounded-2xl text-sm" />
+            </div>
+          </div>
           <div>
             <label className="block text-xs font-semibold text-slate-700 mb-2">
               Username

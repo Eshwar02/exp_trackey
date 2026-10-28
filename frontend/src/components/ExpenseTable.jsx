@@ -11,6 +11,7 @@ const CATEGORY_STYLES = {
   'Shopping': 'bg-purple-500/15 text-purple-700 border-purple-500/30 shadow-xs shadow-purple-500/10',
   'Education': 'bg-cyan-500/15 text-cyan-700 border-cyan-500/30 shadow-xs shadow-cyan-500/10',
   'Personal Care': 'bg-teal-500/15 text-teal-700 border-teal-500/30 shadow-xs shadow-teal-500/10',
+  'Subscriptions': 'bg-violet-500/15 text-violet-700 border-violet-500/30 shadow-xs shadow-violet-500/10',
   'Other': 'bg-slate-500/15 text-slate-700 border-slate-500/30 shadow-xs shadow-slate-500/10',
 };
 
@@ -28,7 +29,7 @@ export default function ExpenseTable({ expenses, loading, onEdit, onDelete }) {
     return (
       <div className="glass-card p-12 text-center reveal-on-scroll stagger-4">
         <div className="inline-block w-9 h-9 border-3 border-emerald-500 border-t-transparent rounded-full animate-spin mb-3"></div>
-        <p className="text-sm font-semibold text-slate-500">Loading your expenses...</p>
+        <p className="text-sm font-semibold text-slate-500">Loading your transactions...</p>
       </div>
     );
   }
@@ -39,9 +40,9 @@ export default function ExpenseTable({ expenses, loading, onEdit, onDelete }) {
         <div className="w-16 h-16 bg-emerald-500/15 rounded-3xl flex items-center justify-center text-3xl mx-auto mb-4 border border-emerald-500/30 shadow-inner">
           💸
         </div>
-        <h4 className="text-base font-extrabold text-slate-800 mb-1">No expenses found</h4>
+        <h4 className="text-base font-extrabold text-slate-800 mb-1">No transactions found</h4>
         <p className="text-xs text-slate-500 max-w-sm mx-auto">
-          No records match your criteria. Tap "Add Expense" to record a new transaction.
+          No records match your criteria. Tap "Add Transaction" to record income or an expense.
         </p>
       </div>
     );
@@ -82,6 +83,8 @@ export default function ExpenseTable({ expenses, loading, onEdit, onDelete }) {
                     {/* Title */}
                     <td className="py-4 px-4 font-bold text-slate-800">
                       <div>{expense.title}</div>
+                      <span className={`text-[10px] uppercase tracking-wide font-bold ${expense.type === 'income' ? 'text-blue-600' : 'text-slate-500'}`}>{expense.type || 'expense'}</span>
+                      {expense.trip_name && <div className="mt-1 flex flex-wrap items-center gap-1.5 text-[10px] font-semibold text-violet-700"><span className="rounded-full bg-violet-500/10 px-2 py-0.5">Trip · {expense.trip_name}</span>{expense.location && <span className="text-slate-500">{expense.location}</span>}</div>}
                       {expense.notes && (
                         <div className="md:hidden text-xs font-normal text-slate-500 mt-0.5 truncate max-w-xs">
                           {expense.notes}
@@ -108,8 +111,8 @@ export default function ExpenseTable({ expenses, loading, onEdit, onDelete }) {
                     </td>
 
                     {/* Amount */}
-                    <td className="py-4 px-4 text-right font-black text-slate-900 whitespace-nowrap tracking-tight">
-                      {formatCurrency(expense.amount)}
+                    <td className={`py-4 px-4 text-right font-black whitespace-nowrap tracking-tight ${expense.type === 'income' ? 'text-blue-700' : 'text-slate-900'}`}>
+                      {expense.type === 'income' ? '+' : '−'}{formatCurrency(expense.amount)}
                     </td>
 
                     {/* Actions */}
@@ -117,7 +120,7 @@ export default function ExpenseTable({ expenses, loading, onEdit, onDelete }) {
                       <div className="flex items-center justify-end space-x-1.5">
                         <button
                           onClick={() => onEdit(expense)}
-                          title="Edit Expense"
+                          title="Edit Transaction"
                           className="p-2 text-slate-500 hover:text-emerald-600 hover:bg-emerald-500/15 rounded-xl transition-all duration-200 active:scale-90"
                         >
                           <Edit2 className="w-4 h-4" />
@@ -145,9 +148,9 @@ export default function ExpenseTable({ expenses, loading, onEdit, onDelete }) {
             <div className="w-13 h-13 bg-rose-500/15 text-rose-600 rounded-3xl flex items-center justify-center mx-auto mb-3.5 border border-rose-500/25">
               <AlertTriangle className="w-6 h-6" />
             </div>
-            <h4 className="text-lg font-black text-slate-900 tracking-tight mb-1.5">Delete Expense?</h4>
+            <h4 className="text-lg font-black text-slate-900 tracking-tight mb-1.5">Delete Transaction?</h4>
             <p className="text-xs text-slate-500/90 mb-6 font-medium leading-relaxed">
-              Are you sure you want to delete this expense record? This action cannot be undone.
+              Are you sure you want to delete this transaction? This action cannot be undone.
             </p>
             <div className="flex items-center justify-center space-x-3">
               <button

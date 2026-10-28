@@ -1,13 +1,21 @@
 import React from 'react';
-import { IndianRupee, Layers, TrendingUp, Tag } from 'lucide-react';
+import { IndianRupee, Layers, TrendingUp, Tag, Wallet } from 'lucide-react';
 import { formatCurrency } from '../utils/currency';
 
-export default function MetricCards({ analytics, loading }) {
+export default function MetricCards({ analytics, loading, period = 'year' }) {
+  const periodLabel = { week: 'This week', month: 'This month', year: 'This year' }[period] || 'This year';
   const cards = [
+    {
+      title: 'Total Income',
+      value: analytics ? formatCurrency(analytics.total_income) : formatCurrency(0),
+      subtitle: `${periodLabel} · recorded income`,
+      icon: Wallet,
+      iconBg: 'bg-blue-100 text-blue-700',
+    },
     {
       title: 'Total Spending',
       value: analytics ? formatCurrency(analytics.total_spent) : formatCurrency(0),
-      subtitle: `${analytics?.total_count || 0} recorded items`,
+      subtitle: `${periodLabel} · expense transactions`,
       icon: IndianRupee,
       iconBg: 'bg-emerald-100 text-emerald-700',
     },
@@ -21,23 +29,23 @@ export default function MetricCards({ analytics, loading }) {
     {
       title: 'Daily Average',
       value: analytics ? formatCurrency(analytics.avg_per_day) : formatCurrency(0),
-      subtitle: 'Based on active spending days',
+      subtitle: `Based on active spending days · ${periodLabel.toLowerCase()}`,
       icon: TrendingUp,
       iconBg: 'bg-amber-100 text-amber-700',
     },
     {
       title: 'Total Transactions',
       value: analytics?.total_count || 0,
-      subtitle: `${analytics?.categories?.length || 0} categories active`,
+      subtitle: `${analytics?.categories?.length || 0} categories · ${periodLabel.toLowerCase()}`,
       icon: Layers,
       iconBg: 'bg-purple-100 text-purple-700',
     },
   ];
 
-  const staggerClasses = ['stagger-1', 'stagger-2', 'stagger-3', 'stagger-4'];
+  const staggerClasses = ['stagger-1', 'stagger-2', 'stagger-3', 'stagger-4', 'stagger-5'];
 
   return (
-    <div className="grid grid-cols-1 sm:grid-cols-2 2xl:grid-cols-4 gap-6 my-8">
+    <div className="grid grid-cols-1 sm:grid-cols-2 2xl:grid-cols-5 gap-6 my-8">
       {cards.map((card, idx) => {
         const Icon = card.icon;
         return (

@@ -38,12 +38,20 @@ export const AuthProvider = ({ children }) => {
     return userData;
   };
 
-  const register = async (username, email, password) => {
-    const res = await authAPI.register({ username, email, password });
+  const register = async (username, given_name, email, password) => {
+    const res = await authAPI.register({ username, given_name, email, password });
     const { access_token, user: userData } = res.data;
     localStorage.setItem('token', access_token);
     localStorage.setItem('user', JSON.stringify(userData));
     setToken(access_token);
+    setUser(userData);
+    return userData;
+  };
+
+  const updateTripUserId = async (tripUserId) => {
+    const res = await authAPI.updateTripUserId(tripUserId);
+    const userData = res.data;
+    localStorage.setItem('user', JSON.stringify(userData));
     setUser(userData);
     return userData;
   };
@@ -61,7 +69,7 @@ export const AuthProvider = ({ children }) => {
   };
 
   return (
-    <AuthContext.Provider value={{ user, token, isAuthenticated: !!token, loading, login, register, logout }}>
+    <AuthContext.Provider value={{ user, token, isAuthenticated: !!token, loading, login, register, updateTripUserId, logout }}>
       {children}
     </AuthContext.Provider>
   );
