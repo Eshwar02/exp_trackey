@@ -7,7 +7,7 @@ import ExpenseTable from './ExpenseTable';
 import ExpenseModal from './ExpenseModal';
 import { expenseAPI, analyticsAPI, budgetAPI } from '../api';
 import { useScrollReveal } from '../hooks/useScrollReveal';
-import { BarChart3, CalendarClock, CheckCircle2, MapPin, ReceiptText, Target, TrendingUp, Wallet } from 'lucide-react';
+import { BarChart3, CalendarClock, CheckCircle2, MapPin, ReceiptText, Target, TrendingUp, Wallet, LayoutDashboard, LogOut } from 'lucide-react';
 import { formatCurrency } from '../utils/currency';
 import { useAuth } from '../context/AuthContext';
 import { Sparkles } from 'lucide-react';
@@ -27,7 +27,7 @@ const INITIAL_FILTERS = {
 };
 
 export default function Dashboard({ isDark, onToggleTheme }) {
-  const { user } = useAuth();
+  const { user, logout } = useAuth();
   const [expenses, setExpenses] = useState([]);
   const [analytics, setAnalytics] = useState(null);
   const [analyticsPeriod, setAnalyticsPeriod] = useState('year');
@@ -38,7 +38,7 @@ export default function Dashboard({ isDark, onToggleTheme }) {
   const [editingExpense, setEditingExpense] = useState(null);
   const [animationOrigin, setAnimationOrigin] = useState(null);
   const [toastMessage, setToastMessage] = useState('');
-  const [activePage, setActivePage] = useState('transactions');
+  const [activePage, setActivePage] = useState('overview');
   const [budgets, setBudgets] = useState([]);
   const [budgetAmount, setBudgetAmount] = useState('');
   const [budgetCategory, setBudgetCategory] = useState('All categories');
@@ -49,6 +49,7 @@ export default function Dashboard({ isDark, onToggleTheme }) {
   const greeting = now.getHours() < 12 ? 'Good morning' : now.getHours() < 18 ? 'Good afternoon' : 'Good evening';
   const displayName = user?.given_name?.trim() || user?.username || 'there';
   const pages = [
+    { id: 'overview', label: 'Overview', icon: LayoutDashboard },
     { id: 'transactions', label: 'Transactions', icon: ReceiptText },
     { id: 'subscriptions', label: 'Subscriptions', icon: CalendarClock },
     { id: 'analytics', label: 'Analytics', icon: BarChart3 },
@@ -181,10 +182,19 @@ export default function Dashboard({ isDark, onToggleTheme }) {
   };
 
   return (
-    <div className="min-h-screen bg-slate-100 text-slate-900 flex flex-col">
+    <div className="min-h-screen bg-slate-50 text-slate-900 flex">
+      <aside className="hidden lg:flex w-64 shrink-0 flex-col border-r border-slate-200/80 bg-white px-4 py-6">
+        <div className="flex items-center gap-3 px-3 pb-10"><div className="grid h-9 w-9 place-items-center rounded-xl bg-emerald-600 text-white"><Wallet className="h-5 w-5"/></div><span className="text-lg font-bold tracking-tight">Trackey</span></div>
+        <p className="px-3 pb-3 text-[10px] font-semibold uppercase tracking-[0.18em] text-slate-400">Workspace</p>
+        <nav aria-label="Finance sections" className="flex flex-col gap-1">
+          {pages.map(({ id, label, icon: Icon }) => <button key={id} type="button" onClick={() => setActivePage(id)} aria-current={activePage === id ? 'page' : undefined} className={`flex items-center gap-3 rounded-xl px-3.5 py-3 text-sm font-medium transition-colors ${activePage === id ? 'bg-emerald-50 text-emerald-800' : 'text-slate-600 hover:bg-slate-50 hover:text-slate-900'}`}><Icon className="h-4 w-4"/><span>{label}</span></button>)}
+        </nav>
+        <div className="mt-auto border-t border-slate-100 pt-4"><div className="flex items-center gap-3 rounded-xl px-2 py-2"><span className="grid h-9 w-9 place-items-center rounded-full bg-emerald-100 text-sm font-semibold text-emerald-800">{displayName.charAt(0).toUpperCase()}</span><span className="min-w-0 flex-1"><span className="block truncate text-sm font-semibold">{displayName}</span><span className="block truncate text-xs text-slate-500" title={user?.trip_user_id}>ID · {user?.trip_user_id || 'Personal account'}</span></span><button type="button" onClick={logout} aria-label="Log out" className="rounded-lg p-2 text-slate-400 hover:bg-slate-100 hover:text-slate-700"><LogOut className="h-4 w-4"/></button></div></div>
+      </aside>
+      <div className="min-w-0 flex-1 flex flex-col">
       <Navbar onOpenAddModal={handleOpenAdd} onExportSuccess={() => showToast('Export downloaded successfully')} isDark={isDark} onToggleTheme={onToggleTheme} />
 
-      <main className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-10 lg:py-12">
+      <main className="flex-1 w-full max-w-[1500px] mx-auto px-5 sm:px-8 lg:px-10 py-8 lg:py-10">
         {toastMessage && (
           <div className="fixed bottom-6 right-6 z-50 flex items-center gap-2.5 px-4 py-3 bg-slate-900 text-white text-sm font-semibold rounded-xl shadow-lg animate-in slide-in-from-bottom duration-300">
             <CheckCircle2 className="w-4 h-4 text-emerald-400 drop-shadow-sm" />
@@ -192,20 +202,19 @@ export default function Dashboard({ isDark, onToggleTheme }) {
           </div>
         )}
 
-        <div className="grid lg:grid-cols-[220px_minmax(0,1fr)] gap-6 lg:gap-8 items-start">
-          <nav aria-label="Finance sections" className="glass-card p-2 lg:sticky lg:top-24 flex lg:flex-col gap-1 overflow-x-auto">
-            {pages.map(({ id, label, icon: Icon }) => <button key={id} type="button" onClick={() => setActivePage(id)} aria-current={activePage === id ? 'page' : undefined} className={`shrink-0 flex items-center gap-3 rounded-xl px-3.5 py-3 text-sm font-semibold transition-colors ${activePage === id ? 'bg-emerald-600 text-white shadow-sm' : 'text-slate-600 hover:bg-white/70'}`}><Icon className="w-4 h-4"/><span>{label}</span></button>)}
-          </nav>
-
-          <div className="min-w-0">
+        <nav aria-label="Finance sections" className="mb-6 flex gap-1 overflow-x-auto rounded-xl border border-slate-200/80 bg-white p-1 lg:hidden">
+          {pages.map(({ id, label, icon: Icon }) => <button key={id} type="button" onClick={() => setActivePage(id)} aria-current={activePage === id ? 'page' : undefined} className={`shrink-0 flex items-center gap-2 rounded-lg px-3 py-2 text-xs font-medium ${activePage === id ? 'bg-emerald-50 text-emerald-800' : 'text-slate-600 hover:bg-slate-50'}`}><Icon className="h-3.5 w-3.5"/><span>{label}</span></button>)}
+        </nav>
+        <div className="min-w-0">
             <div className="mb-7 reveal-on-scroll is-visible">
               <p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-slate-500 mb-2">{now.toLocaleDateString(undefined, { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' })}</p>
               <h1 className="text-2xl sm:text-3xl font-bold text-slate-900 tracking-tight leading-tight flex items-center gap-2">
-                {activePage === 'transactions' ? <>{greeting}, <span className="capitalize">{displayName}</span><Sparkles className="w-5 h-5 text-amber-500 shrink-0" aria-hidden="true" /></> : pages.find((page) => page.id === activePage)?.label}
+                {activePage === 'overview' ? <>{greeting}, <span className="capitalize">{displayName}</span><Sparkles className="w-5 h-5 text-amber-500 shrink-0" aria-hidden="true" /></> : pages.find((page) => page.id === activePage)?.label}
               </h1>
-              <p className="text-sm text-slate-600 font-medium mt-2 leading-relaxed">{activePage === 'transactions' ? 'Track your income and spending in one place.' : activePage === 'subscriptions' ? 'Keep recurring bills visible and record each payment.' : activePage === 'goals' ? 'Set savings targets and track your progress.' : activePage === 'investments' ? 'Track invested amounts and update current values.' : activePage === 'trips' ? 'Plan trips and share trip costs by Trackey ID.' : activePage === 'budgets' ? 'Set a monthly spending limit and see remaining balance.' : 'Understand spending trends and category breakdowns.'}</p>
+              <p className="text-sm text-slate-500 mt-2 leading-relaxed">{activePage === 'overview' ? 'A clear view of your money, all in one place.' : activePage === 'transactions' ? 'Track your income and spending in one place.' : activePage === 'subscriptions' ? 'Keep recurring bills visible and record each payment.' : activePage === 'goals' ? 'Set savings targets and track your progress.' : activePage === 'investments' ? 'Track invested amounts and update current values.' : activePage === 'trips' ? 'Plan trips and share trip costs by Trackey ID.' : activePage === 'budgets' ? 'Set a monthly spending limit and see remaining balance.' : 'Understand spending trends and category breakdowns.'}</p>
             </div>
 
+            {activePage === 'overview' && <><MetricCards analytics={analytics} loading={loadingAnalytics} period={analyticsPeriod} /><AnalyticsCharts analytics={analytics} loading={loadingAnalytics} isDark={isDark} period={analyticsPeriod} onPeriodChange={setAnalyticsPeriod} /><ExpenseFilter filters={filters} setFilters={setFilters} onReset={handleResetFilters} /><ExpenseTable expenses={expenses} loading={loadingExpenses} onEdit={handleOpenEdit} onDelete={handleDeleteExpense} /></>}
             {activePage === 'transactions' && <>
               <MetricCards analytics={analytics} loading={loadingAnalytics} period={analyticsPeriod} />
               <ExpenseFilter filters={filters} setFilters={setFilters} onReset={handleResetFilters} />
@@ -232,7 +241,6 @@ export default function Dashboard({ isDark, onToggleTheme }) {
                 <p className={`mt-2 text-xs font-semibold ${budget.remaining < 0 ? 'text-rose-600' : 'text-slate-500'}`}>{budget.remaining >= 0 ? `${formatCurrency(budget.remaining)} remaining` : `${formatCurrency(Math.abs(budget.remaining))} over budget`} · {budget.percentage}% used</p>
               </article>)}</div>}
             </section>}
-          </div>
         </div>
       </main>
 
@@ -244,6 +252,7 @@ export default function Dashboard({ isDark, onToggleTheme }) {
         initialData={editingExpense}
         animationOrigin={animationOrigin}
       />
+      </div>
     </div>
   );
 }
