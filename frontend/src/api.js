@@ -65,6 +65,7 @@ export const expenseAPI = {
 
 export const analyticsAPI = {
   get: (params) => api.get('/analytics', { params }),
+  chat: (message, history = []) => api.post('/analytics/chat', { message, history }),
 };
 
 export const budgetAPI = {

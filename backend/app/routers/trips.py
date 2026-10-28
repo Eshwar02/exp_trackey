@@ -5,9 +5,15 @@ from sqlalchemy.orm import Session, joinedload
 from ..auth import get_current_user
 from ..database import get_db
 from ..models import Expense, Trip, TripMember, User
-from ..schemas import TripCreate, TripDetailOut, TripExpenseCreate, TripExpenseOut, TripMemberAdd, TripMemberOut, TripMemberSearchOut, TripOut
+from ..schemas import ExpenseOut, TripCreate, TripDetailOut, TripExpenseCreate, TripExpenseOut, TripMemberAdd, TripMemberOut, TripMemberSearchOut, TripOut
 
 router = APIRouter(prefix="/api/trips", tags=["Trip expenses"])
+
+
+def _trip_expense_out(expense: Expense) -> dict:
+    values = ExpenseOut.model_validate(expense).model_dump()
+    values["paid_by_name"] = expense.owner.given_name
+    return TripExpenseOut.model_validate(values).model_dump()
 
 
 def _member_or_404(db: Session, trip_id: int, user_id: int) -> TripMember:
@@ -132,8 +138,7 @@ def list_trip_expenses(trip_id: int, current_user: User = Depends(get_current_us
     expenses = db.query(Expense).options(joinedload(Expense.owner)).filter(
         Expense.trip_id == trip_id, Expense.type == "expense"
     ).order_by(Expense.date.desc(), Expense.id.desc()).all()
-    return [{**TripExpenseOut.model_validate(expense).model_dump(), "paid_by_name": expense.owner.given_name}
-            for expense in expenses]
+    return [_trip_expense_out(expense) for expense in expenses]
 
 
 @router.post("/{trip_id}/expenses", response_model=TripExpenseOut, status_code=status.HTTP_201_CREATED)
@@ -160,7 +165,7 @@ def create_trip_expense(trip_id: int, data: TripExpenseCreate, current_user: Use
     db.refresh(expense)
     db.refresh(current_user)
     expense = db.query(Expense).options(joinedload(Expense.owner)).filter(Expense.id == expense.id).first()
-    return {**TripExpenseOut.model_validate(expense).model_dump(), "paid_by_name": expense.owner.given_name}
+    return _trip_expense_out(expense)
 
 
 @router.delete("/{trip_id}/expenses/{expense_id}", status_code=status.HTTP_204_NO_CONTENT)

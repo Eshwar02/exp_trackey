@@ -1,4 +1,5 @@
 import pytest
+from datetime import date
 from fastapi.testclient import TestClient
 from sqlalchemy import create_engine
 from sqlalchemy.orm import sessionmaker
@@ -6,6 +7,8 @@ from sqlalchemy.pool import StaticPool
 
 from app.main import app
 from app.database import Base, get_db, normalize_database_url
+from app.config import settings
+from app.routers import ai_analytics
 
 # Use in-memory SQLite for testing
 SQLALCHEMY_DATABASE_URL = "sqlite:///:memory:"
@@ -47,6 +50,128 @@ def test_health_check(client):
     response = client.get("/api/health")
     assert response.status_code == 200
     assert response.json()["status"] == "ok"
+
+
+def test_ai_analytics_requires_authentication_and_groq_configuration(client, monkeypatch):
+    assert client.post("/api/analytics/chat", json={"message": "How much did I spend?"}).status_code == 401
+    registered = client.post("/api/auth/register", json={
+        "username": "aiconfig", "email": "aiconfig@example.com", "password": "password123"
+    })
+    headers = {"Authorization": f"Bearer {registered.json()['access_token']}"}
+    monkeypatch.setattr(settings, "GROQ_API_KEY", "")
+    response = client.post("/api/analytics/chat", json={"message": "How much did I spend?"}, headers=headers)
+    assert response.status_code == 503
+    assert "GROQ_API_KEY" in response.json()["detail"]
+
+
+def test_ai_analytics_uses_all_finance_sections_and_isolates_users(client, monkeypatch):
+    first = client.post("/api/auth/register", json={
+        "username": "aiowner", "email": "aiowner@example.com", "password": "password123"
+    })
+    second = client.post("/api/auth/register", json={
+        "username": "aiother", "email": "aiother@example.com", "password": "password123"
+    })
+    headers = {"Authorization": f"Bearer {first.json()['access_token']}"}
+    other_headers = {"Authorization": f"Bearer {second.json()['access_token']}"}
+    client.post("/api/expenses", json={
+        "title": "Personal groceries", "amount": 42.5, "category": "Food", "date": "2026-10-12", "notes": "Weekly shop"
+    }, headers=headers)
+    client.post("/api/expenses", json={
+        "type": "income", "title": "Monthly salary", "amount": 2000, "category": "Salary", "date": "2026-10-01"
+    }, headers=headers)
+    client.post("/api/expenses", json={
+        "title": "Secret other purchase", "amount": 999, "category": "Other", "date": "2026-10-12"
+    }, headers=other_headers)
+    client.put("/api/budgets/2026-10", json={"month": "2026-10", "category": "Food", "amount": 100}, headers=headers)
+    client.post("/api/subscriptions", json={
+        "name": "Music plan", "amount": 12, "category": "Subscriptions", "frequency": "monthly",
+        "start_date": "2026-01-01", "next_due_date": "2026-11-01", "active": True
+    }, headers=headers)
+    client.post("/api/goals", json={
+        "name": "Rainy day", "target_amount": 1000, "current_amount": 250, "notes": "Emergency fund"
+    }, headers=headers)
+    client.post("/api/investments", json={
+        "name": "Index fund", "asset_type": "mutual_fund", "invested_amount": 300, "current_value": 325
+    }, headers=headers)
+    trip = client.post("/api/trips", json={"name": "Weekend away", "location": "Mysuru"}, headers=headers)
+    assert trip.status_code == 201
+    assert client.post(f"/api/trips/{trip.json()['id']}/members", json={
+        "trip_user_id": second.json()["user"]["trip_user_id"]
+    }, headers=headers).status_code == 201
+    created_trip_expense = client.post(f"/api/trips/{trip.json()['id']}/expenses", json={
+        "title": "Group meal", "amount": 25, "category": "Food", "date": "2026-10-15",
+        "paid_by_user_id": second.json()["user"]["id"], "notes": "Shared dinner"
+    }, headers=headers)
+    assert created_trip_expense.status_code == 201
+    trip_expenses = client.get(f"/api/trips/{trip.json()['id']}/expenses", headers=headers)
+    assert trip_expenses.status_code == 200
+    assert trip_expenses.json()[0]["paid_by_name"] == "aiother"
+
+    captured = {}
+    monkeypatch.setattr(settings, "GROQ_API_KEY", "test-groq-key")
+    def fake_groq(messages):
+        captured["messages"] = messages
+        return "You spent ₹42.50 on groceries."
+    monkeypatch.setattr(ai_analytics, "call_groq", fake_groq)
+
+    response = client.post("/api/analytics/chat", json={
+        "message": "Summarize my finances.",
+        "history": [{"role": "user", "content": "What about my goals?"}],
+    }, headers=headers)
+    assert response.status_code == 200
+    assert response.json()["reply"] == "You spent ₹42.50 on groceries."
+    system_context = captured["messages"][0]["content"]
+    for expected in ("Personal groceries", "Weekly shop", "Monthly salary", "Food", "Music plan", "Rainy day", "Index fund", "Weekend away", "Mysuru", "Group meal", "Shared dinner"):
+        assert expected in system_context
+    assert "Secret other purchase" not in system_context
+    assert "aiother@example.com" not in system_context
+    import json
+    snapshot = json.loads(system_context.split("USER FINANCIAL SNAPSHOT (JSON):\n", 1)[1])
+    assert snapshot["personal_all_time_totals"] == {"income": 2000.0, "expense": 42.5}
+    assert snapshot["trips"][0]["expense_total"] == 25.0
+    assert captured["messages"][-2] == {"role": "user", "content": "What about my goals?"}
+    assert captured["messages"][-1] == {"role": "user", "content": "Summarize my finances."}
+
+
+def test_ai_analytics_validates_message_length(client):
+    registered = client.post("/api/auth/register", json={
+        "username": "ailength", "email": "ailength@example.com", "password": "password123"
+    })
+    headers = {"Authorization": f"Bearer {registered.json()['access_token']}"}
+    response = client.post("/api/analytics/chat", json={"message": "x" * 2001}, headers=headers)
+    assert response.status_code == 422
+
+
+def test_groq_client_uses_chat_completions_with_backend_key(monkeypatch):
+    captured = {}
+    class FakeResponse:
+        status_code = 200
+        def raise_for_status(self):
+            return None
+        def json(self):
+            return {"choices": [{"message": {"content": "A test answer."}}]}
+
+    class FakeClient:
+        def __init__(self, **kwargs):
+            captured["timeout"] = kwargs["timeout"]
+        def __enter__(self):
+            return self
+        def __exit__(self, *args):
+            return False
+        def post(self, url, headers, json):
+            captured.update(url=url, headers=headers, payload=json)
+            return FakeResponse()
+
+    monkeypatch.setattr(settings, "GROQ_API_KEY", "server-only-key")
+    monkeypatch.setattr(settings, "GROQ_MODEL", "openai/gpt-oss-20b")
+    monkeypatch.setattr(ai_analytics.httpx, "Client", FakeClient)
+    reply = ai_analytics.call_groq([{"role": "user", "content": "Hello"}])
+
+    assert reply == "A test answer."
+    assert captured["url"] == "https://api.groq.com/openai/v1/chat/completions"
+    assert captured["headers"]["Authorization"] == "Bearer server-only-key"
+    assert captured["payload"]["model"] == "openai/gpt-oss-20b"
+    assert captured["payload"]["messages"] == [{"role": "user", "content": "Hello"}]
 
 def test_user_registration_and_login(client):
     # Register user 1
@@ -159,6 +284,9 @@ def test_expense_crud_and_user_isolation(client):
     assert len(client.get("/api/expenses", headers=headers1).json()) == 0
 
 def test_analytics_endpoint(client):
+    today = date.today()
+    first_day = today.replace(day=1).isoformat()
+    current_day = today.isoformat()
     u_res = client.post("/api/auth/register", json={
         "username": "statuser",
         "email": "stats@example.com",
@@ -170,14 +298,14 @@ def test_analytics_endpoint(client):
         "title": "Groceries",
         "amount": 100.0,
         "category": "Food",
-        "date": "2026-10-01"
+        "date": first_day
     }, headers=headers)
 
     client.post("/api/expenses", json={
         "title": "Subway",
         "amount": 50.0,
         "category": "Transportation",
-        "date": "2026-10-05"
+        "date": current_day
     }, headers=headers)
 
     res = client.get("/api/analytics", headers=headers)
@@ -187,24 +315,25 @@ def test_analytics_endpoint(client):
     assert data["total_count"] == 2
     assert data["top_category"] == "Food"
     assert len(data["categories"]) == 2
-    assert len(data["monthly_trend"]) == 1
-    assert data["monthly_trend"][0]["month"] == "2026-10"
+    assert len(data["monthly_trend"]) == 12
+    current_month = next(row for row in data["monthly_trend"] if row["month"] == today.strftime("%b"))
+    assert current_month["total"] == 150.0
 
 def test_analytics_monthly_trend_includes_zero_spend_months(client):
+    current_year = date.today().year
     registered = client.post("/api/auth/register", json={
         "username": "trenduser", "email": "trend@example.com", "password": "password123"
     })
     headers = {"Authorization": f"Bearer {registered.json()['access_token']}"}
-    for month, amount in (("2026-01", 10), ("2026-03", 30)):
+    for month, amount in ((f"{current_year}-01", 10), (f"{current_year}-03", 30)):
         client.post("/api/expenses", json={
             "title": "Expense", "amount": amount, "category": "Other", "date": f"{month}-15"
         }, headers=headers)
     trend = client.get("/api/analytics", headers=headers).json()["monthly_trend"]
-    assert trend == [
-        {"month": "2026-01", "total": 10.0},
-        {"month": "2026-02", "total": 0.0},
-        {"month": "2026-03", "total": 30.0},
-    ]
+    assert len(trend) == 12
+    assert trend[0]["month"] == "Jan" and trend[0]["total"] == 10.0
+    assert trend[1]["month"] == "Feb" and trend[1]["total"] == 0.0
+    assert trend[2]["month"] == "Mar" and trend[2]["total"] == 30.0
 
 def test_monthly_budget_tracks_spending_and_is_user_scoped(client):
     first = client.post("/api/auth/register", json={

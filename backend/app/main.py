@@ -3,7 +3,7 @@ from fastapi.middleware.cors import CORSMiddleware
 
 from .config import settings
 from .database import engine, Base
-from .routers import auth, expenses, analytics, budgets, subscriptions, goals, investments, trips
+from .routers import auth, expenses, analytics, ai_analytics, budgets, subscriptions, goals, investments, trips
 
 # Keep local development convenient. Production schema changes are deployed
 # through reviewed Supabase migrations rather than implicit startup DDL.
@@ -30,6 +30,7 @@ app.add_middleware(
 app.include_router(auth.router)
 app.include_router(expenses.router)
 app.include_router(analytics.router)
+app.include_router(ai_analytics.router)
 app.include_router(budgets.router)
 app.include_router(subscriptions.router)
 app.include_router(goals.router)

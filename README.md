@@ -54,7 +54,10 @@ A modern, full-stack Personal Expense Tracker built following the specification 
 1. Create a Render **Web Service** from this repository and select `render.yaml` (or configure it manually).
 2. Set `DATABASE_URL` to your Supabase PostgreSQL connection string. Use the Supabase pooler URL when the host cannot reach the direct database port. Keep the URL private and configure it only in Render's backend environment.
 3. Set `SECRET_KEY` to a long random secret. Never use the development fallback in production.
-4. Deploy and confirm `https://<backend-host>/api/health` returns `{"status":"ok",...}`.
+4. Set `GROQ_API_KEY` in the backend environment to enable the AI finance assistant. `GROQ_MODEL` defaults to `openai/gpt-oss-20b`.
+5. Deploy and confirm `https://<backend-host>/api/health` returns `{"status":"ok",...}`.
+
+The assistant sends the signed-in user's financial snapshot and prompt to Groq when they ask a question. It includes all-time daily, monthly, and category totals, up to 250 recent transaction details, and budget, subscription, goal, investment, and joined trip data. Trackey does not persist chat history. Keep the Groq API key on the backend only.
 
 ### Frontend on Vercel
 

@@ -15,6 +15,7 @@ import SubscriptionsPage from './SubscriptionsPage';
 import GoalsPage from './GoalsPage';
 import InvestmentsPage from './InvestmentsPage';
 import TripsPage from './TripsPage';
+import FinancialAssistant from './FinancialAssistant';
 
 const INITIAL_FILTERS = {
   search: '',
@@ -221,7 +222,7 @@ export default function Dashboard({ isDark, onToggleTheme }) {
               <ExpenseTable expenses={expenses} loading={loadingExpenses} onEdit={handleOpenEdit} onDelete={handleDeleteExpense} />
             </>}
 
-            {activePage === 'analytics' && <><MetricCards analytics={analytics} loading={loadingAnalytics} period={analyticsPeriod} /><AnalyticsCharts analytics={analytics} loading={loadingAnalytics} isDark={isDark} period={analyticsPeriod} onPeriodChange={setAnalyticsPeriod} /></>}
+            {activePage === 'analytics' && <><MetricCards analytics={analytics} loading={loadingAnalytics} period={analyticsPeriod} /><AnalyticsCharts analytics={analytics} loading={loadingAnalytics} isDark={isDark} period={analyticsPeriod} onPeriodChange={setAnalyticsPeriod} /><FinancialAssistant /></>}
 
             {activePage === 'subscriptions' && <SubscriptionsPage onDataChanged={() => { fetchExpenses(); fetchAnalytics(); fetchBudgets(); }} />}
             {activePage === 'goals' && <GoalsPage />}
