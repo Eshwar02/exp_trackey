@@ -109,6 +109,13 @@ export default function AnalyticsCharts({ analytics, loading, isDark = false, pe
       legend: {
         display: true,
         position: 'top',
+        labels: {
+          color: isDark ? '#cbd5e1' : '#475569',
+          usePointStyle: true,
+          boxWidth: 8,
+          padding: 16,
+          font: { size: 11, weight: '600' },
+        },
       },
       tooltip: {
         backgroundColor: 'rgba(15, 23, 42, 0.85)',

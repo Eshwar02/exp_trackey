@@ -163,6 +163,10 @@
   -webkit-backdrop-filter: blur(10px);
 }
 
+.dashboard-shell { background: #f8fafc; }
+.dashboard-sidebar { background: #fff; }
+.dashboard-mobile-nav { background: #fff; }
+
 .glass-input {
   background: rgba(255, 255, 255, 0.88);
   border: 1px solid rgba(148, 163, 184, 0.35);
@@ -218,10 +222,16 @@
 
 /* Dark palette: keep contrast consistent across utility-colored components. */
 .dark body { background-color: #0b1220; color: #e2e8f0; }
+.dark .dashboard-shell,
+.dark .dashboard-content { background: #0b1220; color: #e2e8f0; }
+.dark .dashboard-sidebar,
+.dark .dashboard-mobile-nav { background: #111827; }
+.dark .dashboard-sidebar { border-color: rgba(148, 163, 184, 0.18); }
 .dark .auth-page { background: radial-gradient(ellipse at top right, rgba(16, 185, 129, 0.12), transparent 38%), #0b1220; }
 .dark .auth-surface { background: rgba(30, 41, 59, 0.94); box-shadow: 0 18px 48px rgba(0, 0, 0, 0.3); }
 .dark .glass-card,
-.dark .glass-card-interactive { background: rgba(30, 41, 59, 0.88); box-shadow: 0 4px 18px rgba(0, 0, 0, 0.18); }
+.dark .glass-card-interactive { background: rgba(30, 41, 59, 0.88); border-color: rgba(71, 85, 105, 0.5); box-shadow: 0 4px 18px rgba(0, 0, 0, 0.18); }
+.dark .glass-card { border-color: rgba(71, 85, 105, 0.5); }
 .dark .glass-card-interactive:hover { background: rgba(37, 50, 70, 0.96); }
 .dark .glass-nav { background: rgba(15, 23, 42, 0.96); box-shadow: 0 2px 12px rgba(0, 0, 0, 0.24); }
 .dark .glass-input { background: rgba(15, 23, 42, 0.88); color: #f1f5f9; border-color: rgba(148, 163, 184, 0.3); }
