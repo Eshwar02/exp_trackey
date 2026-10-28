@@ -180,6 +180,58 @@
   outline: none;
 }
 
+.money-sack-loader {
+  --loader-ink: #4a3410;
+  --loader-sub: #8a7447;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.75rem;
+  color: var(--loader-ink);
+  text-align: center;
+}
+.money-sack-loader--page { min-height: min(72vh, 620px); flex-direction: column; }
+.money-sack-loader--card { min-height: 168px; flex-direction: column; padding: 1rem; }
+.money-sack-loader--inline { min-height: 76px; flex-direction: row; }
+.money-sack-loader--tiny { min-height: 1.25rem; flex-direction: row; gap: 0.35rem; }
+.money-sack-loader__art { display: block; flex: 0 0 auto; width: 136px; height: auto; overflow: visible; }
+.money-sack-loader--page .money-sack-loader__art { width: clamp(150px, 24vw, 220px); }
+.money-sack-loader--inline .money-sack-loader__art { width: 64px; }
+.money-sack-loader--tiny .money-sack-loader__art { width: 24px; }
+.money-sack-loader__copy { display: grid; gap: 0.25rem; }
+.money-sack-loader__title { margin: 0; font-size: 0.96rem; font-weight: 650; letter-spacing: 0.01em; }
+.money-sack-loader__detail,
+.money-sack-loader__compact-label { margin: 0; color: var(--loader-sub); font-size: 0.78rem; }
+.money-sack-loader--inline .money-sack-loader__compact-label { font-size: 0.8rem; }
+.money-sack-loader--tiny .money-sack-loader__compact-label { font-size: 0.7rem; }
+.money-sack-loader__dots i { font-style: normal; animation: money-loader-blink 1.4s infinite both; }
+.money-sack-loader__dots i:nth-child(2) { animation-delay: 0.2s; }
+.money-sack-loader__dots i:nth-child(3) { animation-delay: 0.4s; }
+.money-loader__sack { transform-origin: 100px 185px; animation: money-loader-squash 4s infinite; }
+.money-loader__fill { animation: money-loader-rise 4s infinite; }
+.money-loader__wave { animation: money-loader-slide 1.6s linear infinite; }
+.money-loader__item { opacity: 0; animation: money-loader-fall 4s cubic-bezier(.5,0,.9,.6) infinite backwards; }
+.money-loader__item--delay-1 { animation-delay: 0.6s; }
+.money-loader__item--delay-2 { animation-delay: 1.2s; }
+.money-loader__item--delay-3 { animation-delay: 1.8s; }
+.money-loader__item--delay-4 { animation-delay: 2.4s; }
+.money-loader__coin { transform-box: fill-box; transform-origin: center; animation: money-loader-flip 0.5s linear infinite; }
+.money-loader__note { transform-box: fill-box; transform-origin: center; animation: money-loader-sway 0.7s ease-in-out infinite alternate; }
+.money-loader__spark { transform-box: fill-box; transform-origin: center; opacity: 0; animation: money-loader-pop 4s infinite; }
+.money-loader__spark--delay-1 { animation-delay: 0.4s; }
+.money-loader__spark--delay-2 { animation-delay: 0.8s; }
+@keyframes money-loader-blink { 0%,80%,100% { opacity: .15; } 40% { opacity: 1; } }
+@keyframes money-loader-squash { 0%,17%,26%,32%,41%,47%,56%,62%,71%,77%,86%,94%,100% { transform: scale(1); } 18%,33%,48%,63%,78% { transform: scale(1.05,.94); } 22%,37%,52%,67%,82% { transform: scale(.98,1.03); } 90% { transform: scale(1.08,.95); } }
+@keyframes money-loader-rise { 0%,17% { transform: translateY(100px); } 22%,32% { transform: translateY(82px); } 37%,47% { transform: translateY(64px); } 52%,62% { transform: translateY(46px); } 67%,77% { transform: translateY(28px); } 82%,94% { transform: translateY(10px); opacity: 1; } 97% { transform: translateY(10px); opacity: 0; } 97.1%,100% { transform: translateY(100px); opacity: 0; } }
+@keyframes money-loader-slide { to { transform: translateX(-100px); } }
+@keyframes money-loader-fall { 0% { transform: translateY(8px); opacity: 0; } 3% { opacity: 1; } 18% { transform: translateY(64px); opacity: 1; } 19%,100% { transform: translateY(64px); opacity: 0; } }
+@keyframes money-loader-flip { 50% { transform: scaleX(.15); } }
+@keyframes money-loader-sway { from { transform: rotate(-22deg); } to { transform: rotate(22deg); } }
+@keyframes money-loader-pop { 0%,88% { opacity: 0; transform: scale(0); } 92% { opacity: 1; transform: scale(1.2); } 97%,100% { opacity: 0; transform: scale(.4); } }
+.dark .money-sack-loader { --loader-ink: #f3dfa8; --loader-sub: #a8935c; }
+@media (max-width: 640px) { .money-sack-loader--page { min-height: 56vh; } .money-sack-loader--card { min-height: 136px; } }
+@media (prefers-reduced-motion: reduce) { .money-loader__sack,.money-loader__wave,.money-loader__coin,.money-loader__note,.money-loader__item,.money-loader__spark,.money-sack-loader__dots i { animation: none; } }
+
 .btn-primary,
 .btn-secondary,
 .btn-danger {

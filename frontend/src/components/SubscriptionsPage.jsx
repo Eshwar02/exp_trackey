@@ -2,6 +2,7 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { CalendarClock, Check, Pencil, Pause, Play, Plus, Trash2 } from 'lucide-react';
 import { subscriptionAPI } from '../api';
 import { formatCurrency } from '../utils/currency';
+import MoneySackLoader from './MoneySackLoader';
 
 const today = () => new Date().toISOString().slice(0, 10);
 const emptyForm = () => ({ name: '', amount: '', category: 'Subscriptions', frequency: 'monthly', start_date: today(), next_due_date: today(), active: true });
@@ -68,12 +69,12 @@ export default function SubscriptionsPage({ onDataChanged }) {
         <label className="text-xs font-bold text-slate-600">First due date<input required type="date" value={form.start_date} onChange={(e) => { updateField('start_date', e.target.value); if (!editingId) updateField('next_due_date', e.target.value); }} className="glass-input mt-1 w-full px-3 py-2.5 rounded-xl text-sm"/></label>
         <label className="text-xs font-bold text-slate-600">Next due date<input required type="date" value={form.next_due_date} onChange={(e) => updateField('next_due_date', e.target.value)} className="glass-input mt-1 w-full px-3 py-2.5 rounded-xl text-sm"/></label>
       </div>
-      <div className="flex justify-end gap-2"><button type="button" onClick={() => { setForm(emptyForm()); setEditingId(null); }} className="btn-secondary px-4 py-2 rounded-xl text-xs font-bold">Clear</button><button disabled={saving} className="btn-primary px-4 py-2 rounded-xl text-xs font-bold">{saving ? 'Saving…' : editingId ? 'Save changes' : 'Add subscription'}</button></div>
+      <div className="flex justify-end gap-2"><button type="button" onClick={() => { setForm(emptyForm()); setEditingId(null); }} className="btn-secondary px-4 py-2 rounded-xl text-xs font-bold">Clear</button><button disabled={saving} className="btn-primary px-4 py-2 rounded-xl text-xs font-bold">{saving ? <MoneySackLoader variant="tiny" label="Saving" /> : editingId ? 'Save changes' : 'Add subscription'}</button></div>
     </form>
 
     <section className="space-y-3">
       <h2 className="font-extrabold text-slate-800">Your subscriptions</h2>
-      {loading ? <div className="glass-card p-8 text-center text-slate-500">Loading subscriptions…</div> : items.length === 0 ? <div className="glass-card p-8 text-center text-slate-500">No subscriptions yet. Add recurring bills and services above.</div> : items.map((item) => {
+      {loading ? <div className="glass-card"><MoneySackLoader variant="card" label="Loading subscriptions" detail="Checking upcoming bills" /></div> : items.length === 0 ? <div className="glass-card p-8 text-center text-slate-500">No subscriptions yet. Add recurring bills and services above.</div> : items.map((item) => {
         const overdue = item.next_due_date < today();
         return <article key={item.id} className="glass-card p-5 flex flex-col lg:flex-row lg:items-center gap-4 justify-between">
           <div className="flex items-start gap-3"><div className="p-2.5 rounded-xl bg-amber-100 text-amber-700"><CalendarClock className="w-5 h-5"/></div><div><h3 className="font-extrabold">{item.name}</h3><p className="text-xs text-slate-500 mt-1">{item.category} · {item.frequency} · {formatCurrency(item.amount)}</p><p className={`text-xs font-bold mt-2 ${overdue ? 'text-rose-600' : 'text-slate-600'}`}>{overdue ? 'Overdue' : 'Next due'}: {item.next_due_date}</p></div></div>

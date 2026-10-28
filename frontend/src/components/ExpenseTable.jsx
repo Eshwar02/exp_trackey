@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import MoneySackLoader from './MoneySackLoader';
 import { Edit2, Trash2, Calendar, AlertTriangle } from 'lucide-react';
 import { formatCurrency } from '../utils/currency';
 
@@ -27,9 +28,8 @@ export default function ExpenseTable({ expenses, loading, onEdit, onDelete }) {
 
   if (loading) {
     return (
-      <div className="glass-card p-12 text-center reveal-on-scroll stagger-4">
-        <div className="inline-block w-9 h-9 border-3 border-emerald-500 border-t-transparent rounded-full animate-spin mb-3"></div>
-        <p className="text-sm font-semibold text-slate-500">Loading your transactions...</p>
+      <div className="glass-card reveal-on-scroll stagger-4">
+        <MoneySackLoader variant="card" label="Counting your coins" detail="Loading your transactions" />
       </div>
     );
   }

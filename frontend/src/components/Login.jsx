@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { useAuth } from '../context/AuthContext';
 import { Wallet, Lock, User, ArrowRight } from 'lucide-react';
 import ThemeToggle from './ThemeToggle';
+import MoneySackLoader from './MoneySackLoader';
 
 export default function Login({ onSwitchToRegister, isDark, onToggleTheme }) {
   const { login } = useAuth();
@@ -85,8 +86,7 @@ export default function Login({ onSwitchToRegister, isDark, onToggleTheme }) {
             disabled={loading}
             className="btn-primary w-full mt-2 inline-flex items-center justify-center gap-2 py-3 px-4 text-xs font-bold rounded-2xl shadow-lg disabled:opacity-50"
           >
-            <span>{loading ? 'Signing in...' : 'Sign In'}</span>
-            <ArrowRight className="w-4 h-4" />
+            {loading ? <MoneySackLoader variant="tiny" label="Signing in" /> : <><span>Sign In</span><ArrowRight className="w-4 h-4" /></>}
           </button>
         </form>
 

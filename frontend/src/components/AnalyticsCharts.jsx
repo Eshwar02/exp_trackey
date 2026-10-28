@@ -15,6 +15,7 @@ import {
 import { Line, Doughnut } from 'react-chartjs-2';
 import { PieChart, TrendingUp } from 'lucide-react';
 import { formatCurrency, formatCurrencyAxis } from '../utils/currency';
+import MoneySackLoader from './MoneySackLoader';
 
 ChartJS.register(
   CategoryScale,
@@ -43,16 +44,7 @@ const CATEGORY_COLORS = [
 export default function AnalyticsCharts({ analytics, loading, isDark = false, period = 'year', onPeriodChange }) {
   if (loading) {
     return (
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 my-8 reveal-on-scroll stagger-2">
-        <div className="h-80 glass-card p-6 flex flex-col items-center justify-center text-slate-400">
-          <div className="w-8 h-8 border-3 border-emerald-500/50 border-t-transparent rounded-full animate-spin mb-3"></div>
-          <span className="text-xs font-semibold uppercase tracking-wider text-slate-400">Loading chart analytics...</span>
-        </div>
-        <div className="h-80 glass-card p-6 flex flex-col items-center justify-center text-slate-400">
-          <div className="w-8 h-8 border-3 border-indigo-500/50 border-t-transparent rounded-full animate-spin mb-3"></div>
-          <span className="text-xs font-semibold uppercase tracking-wider text-slate-400">Loading chart analytics...</span>
-        </div>
-      </div>
+      <div className="glass-card my-8"><MoneySackLoader variant="card" label="Gathering your numbers" detail="Preparing your charts" /></div>
     );
   }
 

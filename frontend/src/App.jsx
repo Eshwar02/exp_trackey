@@ -4,6 +4,7 @@ import Login from './components/Login';
 import Register from './components/Register';
 import Dashboard from './components/Dashboard';
 import ThemeToggle from './components/ThemeToggle';
+import MoneySackLoader from './components/MoneySackLoader';
 
 export default function App() {
   const { isAuthenticated, loading } = useAuth();
@@ -31,12 +32,7 @@ export default function App() {
       <div className="auth-page relative min-h-screen flex items-center justify-center overflow-hidden">
         <div className="auth-page absolute inset-0" />
         <div className="fixed top-5 right-5 z-20"><ThemeToggle isDark={isDark} onToggle={toggleTheme} /></div>
-        <div className="auth-surface relative z-10 px-8 py-6 flex flex-col items-center gap-3">
-          <div className="w-9 h-9 border-3 border-emerald-500 border-t-transparent rounded-full animate-spin"></div>
-          <p className="text-xs font-semibold text-slate-700">
-            Loading Trackey...
-          </p>
-        </div>
+        <div className="relative z-10 w-full"><MoneySackLoader variant="page" label="Getting Trackey ready" detail="Loading your account" /></div>
       </div>
     );
   }

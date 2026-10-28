@@ -1,6 +1,7 @@
 import React from 'react';
 import { ArrowDownRight, ArrowUpRight, Wallet } from 'lucide-react';
 import { formatCurrency } from '../utils/currency';
+import MoneySackLoader from './MoneySackLoader';
 
 export default function MetricCards({ analytics, loading, period = 'year' }) {
   const periodLabel = { week: 'This week', month: 'This month', year: 'This year' }[period] || 'This year';
@@ -47,18 +48,10 @@ export default function MetricCards({ analytics, loading, period = 'year' }) {
                   {card.title}
                 </p>
                 <h3 className="text-xl sm:text-2xl font-bold text-slate-900 tracking-tight break-words">
-                  {loading ? (
-                    <span className="inline-block w-24 h-7 bg-slate-200/70 backdrop-blur-sm animate-pulse rounded-xl"></span>
-                  ) : (
-                    card.value
-                  )}
+                  {loading ? <MoneySackLoader variant="tiny" label="Loading" /> : card.value}
                 </h3>
                 <p className="text-sm text-slate-600 mt-2 font-medium leading-relaxed">
-                  {loading ? (
-                    <span className="inline-block w-28 h-3.5 bg-slate-200/70 backdrop-blur-sm animate-pulse rounded-lg"></span>
-                  ) : (
-                    card.subtitle
-                  )}
+                  {loading ? <span className="text-xs text-slate-400">Updating totals…</span> : card.subtitle}
                 </p>
               </div>
 

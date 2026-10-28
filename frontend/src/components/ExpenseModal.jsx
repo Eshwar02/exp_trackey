@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { X, Check } from 'lucide-react';
 import { CATEGORIES } from './ExpenseFilter';
+import MoneySackLoader from './MoneySackLoader';
 const INCOME_CATEGORIES = ['Salary', 'Freelance', 'Investment', 'Gift', 'Other income'];
 
 export default function ExpenseModal({ isOpen, onClose, onSubmit, initialData, animationOrigin }) {
@@ -223,7 +224,7 @@ export default function ExpenseModal({ isOpen, onClose, onSubmit, initialData, a
               className="btn-primary inline-flex items-center gap-1.5 px-5 py-2.5 text-xs font-bold rounded-xl shadow-md disabled:opacity-50"
             >
               <Check className="w-4 h-4" />
-              <span>{loading ? 'Saving...' : initialData ? 'Update Transaction' : 'Add Transaction'}</span>
+              {loading ? <MoneySackLoader variant="tiny" label="Saving" /> : <span>{initialData ? 'Update Transaction' : 'Add Transaction'}</span>}
             </button>
           </div>
         </form>
